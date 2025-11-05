@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trade Comparison Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 100px;
+      background-color: #f2f2f2;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    .search-container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 220px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Fantasy Football Trade Comparison</h1>
+
+  <div class="search-container">
+    <div class="search-box">
+      <label for="player1">Player 1</label>
+      <input type="text" id="player1" placeholder="Search for first player...">
+    </div>
+
+    <div class="search-box">
+      <label for="player2">Player 2</label>
+      <input type="text" id="player2" placeholder="Search for second player...">
+    </div>
+  </div>
+</body>
+</html>
