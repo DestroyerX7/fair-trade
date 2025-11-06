@@ -1,10 +1,40 @@
 const axios = require("axios");
 const express = require("express");
+const pgp = require("pg-promise")();
 const app = express();
 const port = 3000;
 
+// database configuration
+const dbConfig = {
+  host: "db", // the database server
+  port: 5432, // the database port
+  database: process.env.POSTGRES_DB, // the database name
+  user: process.env.POSTGRES_USER, // the user account to connect with
+  password: process.env.POSTGRES_PASSWORD, // the password of the user account
+};
+
+const db = pgp(dbConfig);
+
+// test your database
+db.connect()
+  .then((obj) => {
+    console.log("Database connection successful"); // you can view this message in the docker compose logs
+    obj.done(); // success, release the connection;
+  })
+  .catch((error) => {
+    console.log("ERROR:", error.message || error);
+  });
+
 app.get("/", (req, res) => {
   res.send("Hello World!");
+});
+
+app.post("/sign-up", async (req, res) => {
+  const { username, password } = req.body;
+
+  const query = `INSERT INTO users (username, password) VALUES ('${username}', '${password}') RETURNING *;`;
+  const user = await db.one(query);
+  res.send(user);
 });
 
 app.get("/get-players", async (req, res) => {
