@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -45,6 +45,28 @@
       outline: none;
       border-color: #007bff;
     }
+
+    .analyze-button {
+      margin-top: 30px;
+      padding: 12px 40px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      background-color: #007bff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .analyze-button:hover {
+      background-color: #0056b3;
+    }
+
+    .analyze-button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -61,5 +83,202 @@
       <input type="text" id="player2" placeholder="Search for second player...">
     </div>
   </div>
+
+  <button class="analyze-button" id="analyzeBtn" disabled>Analyze Trade</button>
+
+  <script>
+    const player1Input = document.getElementById('player1');
+    const player2Input = document.getElementById('player2');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+
+    // Enable button only when both fields have values
+    function checkInputs() {
+      if (player1Input.value.trim() && player2Input.value.trim()) {
+        analyzeBtn.disabled = false;
+      } else {
+        analyzeBtn.disabled = true;
+      }
+    }
+
+    player1Input.addEventListener('input', checkInputs);
+    player2Input.addEventListener('input', checkInputs);
+
+    analyzeBtn.addEventListener('click', () => {
+      const p1 = player1Input.value.trim();
+      const p2 = player2Input.value.trim();
+      
+      console.log('Analyzing trade between:', p1, 'and', p2);
+      // Add your analysis logic here
+      alert(`Analyzing trade: ${p1} vs ${p2}`);
+    });
+  </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Trade Comparison</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            margin: 20px 0;
+        }
+
+        table.header {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .back-button {
+            margin-left: 20px;
+            padding: 8px 14px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .comparison-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 40px;
+            padding: 0 20px;
+        }
+
+        .player-card {
+            width: 350px;
+            background-color: white;
+            border: 2px solid black;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .player-card h2 {
+            margin: 0 0 25px 0;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #007bff;
+            color: #333;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .stat-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<table class="header">
+<tr>
+    <td align="left" style="width:1%;">
+        <button class="back-button" onclick="window.location.href='home.html'">← Back</button>
+    </td>
+    <td align="center">
+        <h1>Trade Comparison</h1>
+    </td>
+    <td style="width:1%;"></td>
+</tr>
+</table>
+
+<div class="comparison-container">
+    <div class="player-card">
+        <h2 id="player1Name">Player 1</h2>
+        <div class="stat-row">
+            <span class="stat-label">Position:</span>
+            <span class="stat-value" id="player1Position">-</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Points:</span>
+            <span class="stat-value" id="player1Points">-</span>
+        </div>
+    </div>
+
+    <div class="player-card">
+        <h2 id="player2Name">Player 2</h2>
+        <div class="stat-row">
+            <span class="stat-label">Position:</span>
+            <span class="stat-value" id="player2Position">-</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Points:</span>
+            <span class="stat-value" id="player2Points">-</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    var allPlayersList = [];
+    
+    fetch("/get-players")
+        .then(function(reply) { return reply.json(); })
+        .then(function(info) {
+            allPlayersList = Object.values(info);
+            console.log("Got all players:", allPlayersList.length);
+            loadPlayerData();
+        })
+        .catch(function(error) {
+            console.log("Could not get players:", error);
+        });
+
+    function loadPlayerData() {
+        var params = new URLSearchParams(window.location.search);
+        var player1Name = params.get('player1');
+        var player2Name = params.get('player2');
+
+        if (player1Name && player2Name) {
+            var player1Data = allPlayersList.find(function(p) {
+                return p && p.full_name && p.full_name.toLowerCase() === player1Name.toLowerCase();
+            });
+            
+            var player2Data = allPlayersList.find(function(p) {
+                return p && p.full_name && p.full_name.toLowerCase() === player2Name.toLowerCase();
+            });
+
+            if (player1Data) {
+                document.getElementById('player1Name').textContent = player1Data.full_name;
+                document.getElementById('player1Position').textContent = player1Data.position || 'N/A';
+                document.getElementById('player1Points').textContent = player1Data.points || '0';
+            }
+
+            if (player2Data) {
+                document.getElementById('player2Name').textContent = player2Data.full_name;
+                document.getElementById('player2Position').textContent = player2Data.position || 'N/A';
+                document.getElementById('player2Points').textContent = player2Data.points || '0';
+            }
+        }
+    }
+</script>
+
 </body>
 </html>
