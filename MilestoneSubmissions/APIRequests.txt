@@ -1,0 +1,33 @@
+All requests must have API key in headers. Either use:
+
+RapidAPI endpoint:
+https://api-american-football.p.rapidapi.com/
+OR
+API-Sports direct endpoint:
+https://v1.american-football.api-sports.io/
+
+Header example:
+x-rapidapi-host: v1.american-football.api-sports.io
+x-rapidapi-key: YOUR_API_KEY_HERE
+
+Request types:
+- Only GET requests are supported
+
+Common endpoints we may use:
+- /status (check api/account status)
+- /leagues (get list of all available NFL/NCAA competitions)
+- /teams (get info about a team)
+- /players (get info about players)
+- /players/statistics (get player stats for a season)
+- /games (get list of games)
+
+Toy example:
+GET https://v1.american-football.api-sports.io/players/statistics?id=1&season=2022
+
+Query parameters:
+- id (player id)
+- season (season year)
+
+Headers:
+x-rapidapi-host: v1.american-football.api-sports.io
+x-rapidapi-key: YOUR_API_KEY_HERE
