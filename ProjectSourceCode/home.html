@@ -1,37 +1,155 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Fair Trade</title>
+    <title>Fair Trade Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            margin: 20px 0;
+        }
+
+        table.header {
+            width: 100%;
+            margin-top: 10px;
+        }
+        table.player-boxes {
+            border-collapse: separate;
+            border-spacing: 40px;
+            margin-top: 60px;
+        }
+
+        td.box {
+            width: 250px;
+            height: 120px;
+            border: 2px solid black;
+            background-color: white;
+            vertical-align: middle;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .profile-button {
+            margin-right: 20px;
+            padding: 8px 14px;
+            font-size: 14px;
+        }
+        .suggestions {
+            margin: 5px auto 0 auto;
+            width: 80%;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: left;
+            font-size: 14px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .suggestions div {
+            padding: 5px 8px;
+            cursor: pointer;
+        }
+
+        .suggestions div:hover {
+            background-color: #eee;
+        }
+        .trade-button {
+            margin-top: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
 </head>
 
 <body>
 
-<table width="100%">
+<table class="header">
 <tr>
     <td align="center">
         <h1>Fair Trade</h1>
     </td>
-
     <td align="right" style="width:1%;">
-        <button>User Profile</button>
+        <button class="profile-button">User Profile</button>
     </td>
 </tr>
 </table>
 
-<br><br>
-
-<table border="1" align="center" cellpadding="60">
-    <tr>
-        <td align="center">Player Search</td>
-        <td align="center">Player Search</td>
-    </tr>
+<table class="player-boxes" align="center">
+<tr>
+    <td class="box">
+        <label><b>Player Search</b></label><br><br>
+        <input type="text" id="firstPlayerBox" placeholder="Type a player's name">
+        <div id="firstSuggestions" class="suggestions"></div>
+    </td>
+    <td class="box">
+        <label><b>Player Search</b></label><br><br>
+        <input type="text" id="secondPlayerBox" placeholder="Type another player's name">
+        <div id="secondSuggestions" class="suggestions"></div>
+    </td>
+</tr>
 </table>
 
-<br><br>
-
-<p align="center">
-    <button style="padding: 15px 40px;">Analyze Trade</button>
+<p>
+    <button class="trade-button">Analyze Trade</button>
 </p>
+
+<script>
+    let allPlayersList = [];
+    fetch("/get-players")
+        .then(reply => reply.json())
+        .then(info => {
+            allPlayersList = Object.values(info);
+            console.log("Got all players:", allPlayersList.length);
+        })
+        .catch(error => console.log("Could not get players:", error));
+    function SearchFunction(inputId, listId) {
+        const textBox = document.getElementById(inputId);
+        const suggestionList = document.getElementById(listId);
+
+        textBox.addEventListener("input", () => {
+            const typedText = textBox.value.toLowerCase();
+            suggestionList.innerHTML = "";
+
+            if (typedText.length === 0) return;
+
+            const foundPlayers = allPlayersList
+                .filter(player => player && player.full_name && player.full_name.toLowerCase().includes(typedText))
+                .slice(0, 5);
+
+            foundPlayers.forEach(player => {
+                const choice = document.createElement("div");
+                choice.textContent = `${player.full_name} (${player.position || ""} - ${player.team || "FA"})`;
+                choice.onclick = () => {
+                    textBox.value = player.full_name;
+                    suggestionList.innerHTML = "";
+                };
+                suggestionList.appendChild(choice);
+            });
+        });
+    }
+
+    SearchFunction("firstPlayerBox", "firstSuggestions");
+    SearchFunction("secondPlayerBox", "secondSuggestions");
+</script>
 
 </body>
 </html>

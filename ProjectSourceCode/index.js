@@ -3,6 +3,7 @@ const express = require("express");
 const pgp = require("pg-promise")();
 const app = express();
 const port = 3000;
+const path = require("path");
 
 // database configuration
 const dbConfig = {
@@ -49,6 +50,10 @@ app.get("/get-player-stats-by-week", async (req, res) => {
     `https://api.sleeper.com/stats/nfl/player/${playerId}?season=2025&season_type=regular&grouping=week`
   );
   res.send(response.data);
+});
+
+app.get("/home.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "home.html"));
 });
 
 app.listen(port, () => {
