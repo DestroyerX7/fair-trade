@@ -48,7 +48,7 @@ app.get("/get-player-stats-by-week", async (req, res) => {
   const { playerId } = req.query;
 
   const response = await axios.get(
-    `https://api.sleeper.com/stats/nfl/player/${playerId}?season=2025&season_type=regular&grouping=week`
+    `https://api.sleeper.app/stats/nfl/player/${playerId}?season=2025&season_type=regular&grouping=week`
   );
   res.send(response.data);
 });
