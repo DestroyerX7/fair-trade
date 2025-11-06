@@ -4,7 +4,10 @@ const pgp = require("pg-promise")();
 const app = express();
 const port = 3000;
 const path = require("path");
+const bcrypt = require('bcryptjs');  // <-- Add this line
 
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(express.static(__dirname));
 // database configuration
 const dbConfig = {
@@ -57,6 +60,37 @@ app.get("/home.html", (req, res) => {
   res.sendFile(path.join(__dirname, "home.html"));
 });
 
-app.listen(port, () => {
-  console.log(`Listening on port ${port}...`);
+module.exports = app.listen(3000);
+// app.listen(port, () => {
+//   console.log(`Listening on port ${port}...`);
+// });
+
+app.get('/welcome', (req, res) => {
+  res.json({status: 'success', message: 'Welcome!'});
+});
+
+app.post('/add_user', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+      return res.status(400).json({ message: 'Invalid input' });
+    }
+
+
+    const hash = await bcrypt.hash(password, 10);
+    const query = 'INSERT INTO users (username, password) VALUES ($1, $2)';
+    await db.query(query, [username, hash]);
+
+    // ✅ Success: return JSON (for testing)
+    res.status(200).json({ message: 'Success' });
+  } catch (err) {
+    console.error(err);
+    // if it's a duplicate username
+    if (err.code === '23505') {
+      return res.status(400).json({ message: 'Invalid input' });
+    }
+    // generic error
+    res.status(400).json({ message: 'Invalid input' });
+  }
 });
