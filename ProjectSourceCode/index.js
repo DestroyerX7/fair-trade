@@ -5,6 +5,7 @@ const app = express();
 const port = 3000;
 const path = require("path");
 
+app.use(express.static(__dirname));
 // database configuration
 const dbConfig = {
   host: "db", // the database server
