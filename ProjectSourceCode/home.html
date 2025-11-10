@@ -117,7 +117,10 @@
 </table>
 
 <p>
-    <button class="trade-button" onclick="window.location.href='tradecomparison.html'">Analyze Trade</button>
+    <p>
+        <button class="trade-button" id="analyzeBtn">Analyze Trade</button>
+    </p>
+    
 </p>
 <div id="playerChartContainer">
     <canvas id="firstPlayerChart" width="400" height="250" style="margin-right: 40px;"></canvas>
@@ -203,6 +206,23 @@
 
     SearchFunction("firstPlayerBox", "firstSuggestions", "firstPlayerChart");
     SearchFunction("secondPlayerBox", "secondSuggestions", "secondPlayerChart");
+
+    const analyzeBtn = document.getElementById("analyzeBtn");
+
+analyzeBtn.addEventListener("click", () => {
+    const player1 = document.getElementById("firstPlayerBox").value.trim();
+    const player2 = document.getElementById("secondPlayerBox").value.trim();
+
+    if (!player1 || !player2) {
+        alert("Please select both players before analyzing the trade.");
+        return;
+    }
+
+    // Redirect to tradecomparison.html with URL parameters
+    const url = `tradecomparison.html?player1=${encodeURIComponent(player1)}&player2=${encodeURIComponent(player2)}`;
+    window.location.href = url;
+});
+
 
 </script>
 
