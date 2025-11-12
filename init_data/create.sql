@@ -6,8 +6,11 @@ CREATE TABLE IF NOT EXISTS users (
 
 --Static player key to perform stat API calls
 CREATE TABLE IF NOT EXISTS players (
-    player_id INT NOT NULL,
-    team_id INT NOT NULL,
-    position VARCHAR(50),
-    PRIMARY KEY (player_id, team_id)
+
+    player_id VARCHAR(32) PRIMARY KEY,
+
+    first_name       VARCHAR(64) NOT NULL,
+    last_name        VARCHAR(64) NOT NULL,
+    position         VARCHAR(8),
+    team             VARCHAR(8),   
 );
