@@ -1,71 +1,210 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>User Profile - Fantasy Trade Evaluator</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 40px;
-      background-color: #fafafa;
-    }
-    h1 {
-      text-align: center;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-    th, td {
-      border: 1px solid #ccc;
-      text-align: left;
-      padding: 8px;
-    }
-    th {
-      background-color: #f0f0f0;
-    }
-    .rating-section {
-      margin-top: 40px;
-    }
-  </style>
-</head>
-<body>
-  <h1>User Profile</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Profile - Fantasy Trade Evaluator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-  <h3>Your Team</h3>
-  <table>
-    <tr>
-      <th>Team</th>
-      <th>Players</th>
-    </tr>
-    <tr>
-      <td>Team A</td>
-      <td>Player 1, Player 2, Player 3</td>
-    </tr>
-    <tr>
-      <td>Team B</td>
-      <td>Player 4, Player 5, Player 6</td>
-    </tr>
-  </table>
+      body {
+        font-family: Arial, sans-serif;
+      }
 
-  <div class="rating-section">
-    <h3>Trade Rating</h3>
-    <table>
-      <tr>
-        <th>Team</th>
-        <th>Rating</th>
-      </tr>
-      <tr>
-        <td>Team A</td>
-        <td>85%</td>
-      </tr>
-      <tr>
-        <td>Team B</td>
-        <td>78%</td>
-      </tr>
-    </table>
-  </div>
-</body>
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 16px;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 2.5em;
+        margin-bottom: 32px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        margin-bottom: 24px;
+      }
+
+      h3 {
+        /* color: #333; */
+        margin-bottom: 20px;
+        font-size: 1.5em;
+        border-bottom: 3px solid blue;
+        padding-bottom: 8px;
+      }
+
+      .roster-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+      }
+
+      .player-card {
+        padding: 16px 24px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .player-name {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 1.1em;
+      }
+
+      .player-points {
+        font-weight: 700;
+        color: blue;
+        font-size: 1.2em;
+        background: white;
+        padding: 6px 12px;
+        border-radius: 8px;
+      }
+
+      .position-tag {
+        font-size: 0.75em;
+        color: #718096;
+        display: block;
+        margin-top: 4px;
+      }
+
+      .rating-card {
+        text-align: center;
+        padding: 32px;
+      }
+
+      .rating-card h3 {
+        border-bottom: 3px solid rgba(255, 255, 255, 0.3);
+        margin-bottom: 16px;
+      }
+
+      .rating-value {
+        font-size: 4em;
+        font-weight: 700;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .rating-label {
+        font-size: 1.2em;
+        opacity: 0.9;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav style="background-color: blue; padding: 12px; text-align: center">
+      <a
+        href="home.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Home</a
+      >
+      <a
+        href="tradecomparison.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Trade Comparison</a
+      >
+      <a
+        href="trade-history.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Trade History</a
+      >
+      <a
+        href="graph.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Graph</a
+      >
+    </nav>
+
+    <div class="container">
+      <h1>User Profile</h1>
+
+      <div class="card">
+        <h3>Your Team Roster</h3>
+        <div class="roster-grid">
+          <div class="player-card">
+            <div>
+              <div class="player-name">Josh Allen</div>
+              <span class="position-tag">QB</span>
+            </div>
+            <div class="player-points">26.4</div>
+          </div>
+
+          <div class="player-card">
+            <div>
+              <div class="player-name">Christian McCaffrey</div>
+              <span class="position-tag">RB</span>
+            </div>
+            <div class="player-points">24.8</div>
+          </div>
+
+          <div class="player-card">
+            <div>
+              <div class="player-name">Tyreek Hill</div>
+              <span class="position-tag">WR</span>
+            </div>
+            <div class="player-points">22.1</div>
+          </div>
+
+          <div class="player-card">
+            <div>
+              <div class="player-name">Travis Kelce</div>
+              <span class="position-tag">TE</span>
+            </div>
+            <div class="player-points">18.6</div>
+          </div>
+
+          <div class="player-card">
+            <div>
+              <div class="player-name">Derrick Henry</div>
+              <span class="position-tag">RB</span>
+            </div>
+            <div class="player-points">21.3</div>
+          </div>
+
+          <div class="player-card">
+            <div>
+              <div class="player-name">Justin Jefferson</div>
+              <span class="position-tag">WR</span>
+            </div>
+            <div class="player-points">20.9</div>
+          </div>
+
+          <div class="player-card">
+            <div>
+              <div class="player-name">Stefon Diggs</div>
+              <span class="position-tag">WR</span>
+            </div>
+            <div class="player-points">19.2</div>
+          </div>
+
+          <div class="player-card">
+            <div>
+              <div class="player-name">Saquon Barkley</div>
+              <span class="position-tag">RB</span>
+            </div>
+            <div class="player-points">20.5</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rating-card">
+        <h3>Team Performance Rating</h3>
+        <div class="rating-value">85%</div>
+      </div>
+    </div>
+  </body>
 </html>
