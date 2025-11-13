@@ -1,0 +1,66 @@
+User Acceptance Testing:
+Feature 1: User should be able to type a player's name into either of the 2 search bar
+on home page and a list of possible matches appears. Clicking one of the suggestions fills the box with the player’s name.
+
+Acceptance criteria: The user can type a player’s name in either search box and see matching results. The user can click on a name to select it into the search bar. If no matches are found, no list appears.
+
+Test scenario: Type in a player's name, suggestions should appear based on real player data. The user should be able to click a player name to fill the search box.
+Type in a invalid player's name, nothing should show up and you should not be able to fill anything into the search bar.
+
+Test data: 
+Valid Player Names: Patrick Mahomes
+Invalid Player Names: “zzzzzz”
+
+Test Environment:
+Localhost: http://localhost:3000/home.html
+
+Expected Test Results:
+Typing a valid player name shows matching player suggestions.
+Clicking a suggestion fills the input box with that player’s name.
+Typing invalid player name shows no suggestions.
+
+Testers: Us trying to go search up players from the search bar 
+
+
+
+
+Feature 2: The user should be able to look up a player and have a graph correctly displaying the player's data
+
+Acceptance criteria: User should be able to type a player's name into the search bar, and a graph displaying the player's stats should appear, switching player's name should switch the displayed graph correspondingly.
+
+Test scenario: Type in a player name, and check if the graph appears correctly based off player's data, switch to a different player, check if graph have been switched correctly.
+
+Test data:
+2 valid player names:
+Patrick Mahomes
+Dallas Clark
+
+Test Environment:
+Localhost: http://localhost:3000/home.html
+
+Expected Test Results:
+Typing in a player's name displays a graph corresponding the player's data
+switching to a different player changes the graph to continue displaying the correct player data of the new player
+
+Testers: Us trying to display player graph based on player data
+
+
+Feature 3: Have a login page
+
+Acceptance criteria: When user are able to input valid username and password combinations to log in to the home page. Inputting Invalid username and password will result in error message and not redirect the user to the home page.
+
+Test scenario: Input a valid username and password combination, the user should be sent into the home page.
+Input a invalid username and password combination, a invalid username or password error message should be show to the user and the user should be stayed on the login page.
+
+Test data:
+a valid username and password combination
+a invalid username and password combination
+
+Test Environment:
+Localhost: http://localhost:3000/home.html
+
+Expected Test Results:
+Typing in a valid username and password combination brings us to the home page
+Typing in a invalid username and password combination gives us a error message and we stay in the login page
+
+Testers: Us trying to login to our own website.

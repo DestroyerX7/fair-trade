@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -6,6 +6,28 @@
     <title>Trade History</title>
   </head>
   <body>
+    <nav style="background-color: blue; padding: 12px; text-align: center">
+      <a
+        href="home.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Home</a
+      >
+      <a
+        href="tradecomparison.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Trade Comparison</a
+      >
+      <a
+        href="trade-history.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Trade History</a
+      >
+      <a
+        href="graph.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Graph</a
+      >
+    </nav>
     <div style="margin: 0 128px">
       <table
         style="width: 100%; border-collapse: separate; border-spacing: 0 32px"
@@ -18,7 +40,7 @@
             <th>Date</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="table-body">
           <tr>
             <td>Patrick Mahomes</td>
             <td>Josh Allen</td>
@@ -140,5 +162,309 @@
         </tbody>
       </table>
     </div>
+
+    <script>
+      const tableBody = document.getElementById("table-body");
+
+      async function getUserTrades() {
+        const trades = await fetch(
+          `http://localhost:3000/get-user-trades?userId=${1}`
+        );
+
+        console.log(trades);
+
+        trades.forEach((trade) => {
+          const row = document.createElement("tr");
+
+          row.innerHTML = `
+          <td>${trade.playerRecieved}</td>
+          <td>${trade.playerTraded}</td>
+          <td>${trade.fairness}</td>
+          <td>${trade.date}</td>
+        `;
+
+          tableBody.appendChild(row);
+        });
+      }
+
+      getUserTrades();
+    </script>
+  </body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trade History</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f2f2f2;
+      }
+
+      .container {
+        margin: 40px 128px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 40px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background-color: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      }
+
+      thead {
+        background-color: #007bff;
+        color: white;
+      }
+
+      th {
+        padding: 16px;
+        text-align: left;
+        font-weight: bold;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid #eee;
+        transition: background-color 0.2s;
+      }
+
+      tbody tr:hover {
+        background-color: #f8f9fa;
+      }
+
+      tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      td {
+        padding: 16px;
+      }
+
+      .fairness-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .very-fair {
+        background-color: #d4edda;
+        color: #155724;
+      }
+
+      .fair {
+        background-color: #d1ecf1;
+        color: #0c5460;
+      }
+
+      .not-very-fair {
+        background-color: #fff3cd;
+        color: #856404;
+      }
+
+      .not-fair {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+        font-size: 18px;
+      }
+
+      .no-trades {
+        text-align: center;
+        padding: 60px;
+        color: #999;
+        font-size: 18px;
+      }
+
+      .delete-btn {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+
+      .delete-btn:hover {
+        background-color: #c82333;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          margin: 20px;
+        }
+
+        table {
+          font-size: 14px;
+        }
+
+        th, td {
+          padding: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav style="background-color: blue; padding: 12px; text-align: center;">
+      <a href="home.html" style="color: white; text-decoration: none; margin: 0 20px;">Home</a>
+      <a href="tradecomparison.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade Comparison</a>
+      <a href="trade-history.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade History</a>
+      <a href="graph.html" style="color: white; text-decoration: none; margin: 0 20px;">Graph</a>
+    </nav>
+
+    <div class="container">
+      <h1>Trade History</h1>
+      
+      <div id="loadingMessage" class="loading">Loading trades...</div>
+      <div id="noTrades" class="no-trades" style="display: none;">
+        No trades saved yet. Make your first trade comparison!
+      </div>
+
+      <table id="tradesTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>Player Received</th>
+            <th>Player Traded</th>
+            <th>Fairness</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tradesTableBody">
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      // Load trades when page loads
+      window.addEventListener('DOMContentLoaded', loadTrades);
+
+      async function loadTrades() {
+        const loadingMessage = document.getElementById('loadingMessage');
+        const noTradesMessage = document.getElementById('noTrades');
+        const tradesTable = document.getElementById('tradesTable');
+        const tableBody = document.getElementById('tradesTableBody');
+
+        try {
+          const response = await fetch('/get-trades');
+          
+          if (!response.ok) {
+            throw new Error('Failed to load trades');
+          }
+
+          const trades = await response.json();
+          
+          loadingMessage.style.display = 'none';
+
+          if (!trades || trades.length === 0) {
+            noTradesMessage.style.display = 'block';
+            return;
+          }
+
+          // Display trades
+          tradesTable.style.display = 'table';
+          tableBody.innerHTML = '';
+
+          trades.forEach((trade, index) => {
+            const row = createTradeRow(trade, index);
+            tableBody.appendChild(row);
+          });
+
+        } catch (error) {
+          console.error('Error loading trades:', error);
+          loadingMessage.textContent = 'Error loading trades. Please refresh the page.';
+        }
+      }
+
+      function createTradeRow(trade, index) {
+        const row = document.createElement('tr');
+        
+        // Player Received
+        const playerReceivedCell = document.createElement('td');
+        playerReceivedCell.textContent = trade.player_received;
+        row.appendChild(playerReceivedCell);
+
+        // Player Traded
+        const playerTradedCell = document.createElement('td');
+        playerTradedCell.textContent = trade.player_traded;
+        row.appendChild(playerTradedCell);
+
+        // Fairness
+        const fairnessCell = document.createElement('td');
+        const fairnessBadge = document.createElement('span');
+        fairnessBadge.className = 'fairness-badge ' + getFairnessClass(trade.fairness);
+        fairnessBadge.textContent = trade.fairness;
+        fairnessCell.appendChild(fairnessBadge);
+        row.appendChild(fairnessCell);
+
+        // Date
+        const dateCell = document.createElement('td');
+        dateCell.textContent = trade.date;
+        row.appendChild(dateCell);
+
+        // Delete button
+        const actionCell = document.createElement('td');
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.onclick = () => deleteTrade(trade.id || index);
+        actionCell.appendChild(deleteBtn);
+        row.appendChild(actionCell);
+
+        return row;
+      }
+
+      function getFairnessClass(fairness) {
+        const percentage = parseInt(fairness);
+        
+        if (percentage >= 90) return 'very-fair';
+        if (percentage >= 75) return 'fair';
+        if (percentage >= 50) return 'not-very-fair';
+        return 'not-fair';
+      }
+
+      async function deleteTrade(tradeId) {
+        if (!confirm('Are you sure you want to delete this trade?')) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/delete-trade/${tradeId}`, {
+            method: 'DELETE'
+          });
+
+          if (response.ok) {
+            alert('Trade deleted successfully');
+            loadTrades(); // Reload the table
+          } else {
+            throw new Error('Failed to delete trade');
+          }
+        } catch (error) {
+          console.error('Error deleting trade:', error);
+          alert('Failed to delete trade. Please try again.');
+        }
+      }
+    </script>
   </body>
 </html>
