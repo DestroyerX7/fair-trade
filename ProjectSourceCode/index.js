@@ -1,21 +1,21 @@
 //  Imported Dependencies
-const express = require('express'); 
+const express = require("express");
 const app = express();
-const handlebars = require('express-handlebars');
-const Handlebars = require('handlebars');
-const path = require('path');
-const pgp = require('pg-promise')(); 
-const bodyParser = require('body-parser');
-const session = require('express-session'); 
-const bcrypt = require('bcryptjs'); 
-const axios = require('axios'); 
+const handlebars = require("express-handlebars");
+const Handlebars = require("handlebars");
+const path = require("path");
+const pgp = require("pg-promise")();
+const bodyParser = require("body-parser");
+const session = require("express-session");
+const bcrypt = require("bcryptjs");
+const axios = require("axios");
 const port = 3000;
 
 // Handlebars configuration for login views
 const hbs = handlebars.create({
-  extname: 'hbs',
-  layoutsDir: path.join(__dirname, 'login/views/layouts'),
-  partialsDir: path.join(__dirname, 'login/views/partials'),
+  extname: "hbs",
+  layoutsDir: path.join(__dirname, "login/views/layouts"),
+  partialsDir: path.join(__dirname, "login/views/partials"),
 });
 
 // Express middleware setup
@@ -107,7 +107,7 @@ db.connect()
     obj.done(); // success, release the connection;
 
     //Ensure player table exists
-    await db.none(createPlayersTable)
+    await db.none(createPlayersTable);
 
     await populatePlayersTable();
 
@@ -117,20 +117,20 @@ db.connect()
     console.log("ERROR:", error.message || error);
   });
 
- // App Settings
+// App Settings
 
-app.engine('hbs', hbs.engine);
-app.set('view engine', 'hbs');
-app.set('views', path.join(__dirname, 'login/views'));
+app.engine("hbs", hbs.engine);
+app.set("view engine", "hbs");
+app.set("views", path.join(__dirname, "login/views"));
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || 'dev-secret',
+    secret: process.env.SESSION_SECRET || "dev-secret",
     saveUninitialized: false,
     resave: false,
   })
@@ -139,31 +139,31 @@ app.use(
 // Authentication middleware
 const requireAuth = (req, res, next) => {
   if (!req.session.user) {
-    return res.redirect('/login');
+    return res.redirect("/login");
   }
   next();
 };
 
- // API Routes
+// API Routes
 
 // Root -> login
 app.get("/", (req, res) => {
-  res.redirect('/login');
+  res.redirect("/login");
 });
 
 // Handlebars engine setup
-app.engine('hbs', hbs.engine);
-app.set('view engine', 'hbs');
-app.set('views', path.join(__dirname, 'login/views'));
+app.engine("hbs", hbs.engine);
+app.set("view engine", "hbs");
+app.set("views", path.join(__dirname, "login/views"));
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || 'dev-secret',
+    secret: process.env.SESSION_SECRET || "dev-secret",
     saveUninitialized: false,
     resave: false,
   })
@@ -171,122 +171,125 @@ app.use(
 
 // Root -> login
 app.get("/", (req, res) => {
-  res.redirect('/login');
+  res.redirect("/login");
 });
 
 /* --------------------- Register ---------------------- */
 
-app.get('/register', (req, res) => {
+app.get("/register", (req, res) => {
   const message = req.session.message;
   const error = req.session.error;
   delete req.session.message;
   delete req.session.error;
-  res.render('pages/register', { message, error });
+  res.render("pages/register", { message, error });
 });
 
-app.post('/register', async (req, res) => {
+app.post("/register", async (req, res) => {
   try {
     const { username, password } = req.body;
 
     if (!username || !password) {
-      req.session.message = 'Username and password are required.';
+      req.session.message = "Username and password are required.";
       req.session.error = true;
-      return res.redirect('/register');
+      return res.redirect("/register");
     }
 
     const existing = await db.oneOrNone(
-      'SELECT 1 FROM users WHERE username = $1',
+      "SELECT 1 FROM users WHERE username = $1",
       [username]
     );
     if (existing) {
-      req.session.message = 'Username already exists.';
+      req.session.message = "Username already exists.";
       req.session.error = true;
-      return res.redirect('/register');
+      return res.redirect("/register");
     }
 
     const hash = await bcrypt.hash(password, 10);
-    await db.none(
-      'INSERT INTO users(username, password) VALUES($1, $2)',
-      [username, hash]
-    );
+    await db.none("INSERT INTO users(username, password) VALUES($1, $2)", [
+      username,
+      hash,
+    ]);
 
-    req.session.message = 'Registration successful. Please log in.';
+    req.session.message = "Registration successful. Please log in.";
     req.session.error = false;
-    res.redirect('/login');
+    res.redirect("/login");
   } catch (err) {
-    console.error('Error registering user:', err.message || err);
-    req.session.message = 'Registration failed. Try again.';
+    console.error("Error registering user:", err.message || err);
+    req.session.message = "Registration failed. Try again.";
     req.session.error = true;
-    res.redirect('/register');
+    res.redirect("/register");
   }
 });
 
 /* ---------------------- Login ----------------------- */
 
-app.get('/login', (req, res) => {
+app.get("/login", (req, res) => {
   const message = req.session.message;
   const error = req.session.error;
   delete req.session.message;
   delete req.session.error;
-  res.render('pages/login', { message, error });
+  res.render("pages/login", { message, error });
 });
 
-app.post('/login', async (req, res) => {
+app.post("/login", async (req, res) => {
   try {
     const { username, password } = req.body;
-    console.log('Login attempt for username:', username);
+    console.log("Login attempt for username:", username);
 
     if (!username || !password) {
-      console.log('Missing username or password');
-      return res.render('pages/login', {
-        message: 'Username and password are required.',
+      console.log("Missing username or password");
+      return res.render("pages/login", {
+        message: "Username and password are required.",
         error: true,
       });
     }
 
-    const user = await db.oneOrNone('SELECT id, username, password FROM users WHERE username = $1', [username]);
-    console.log('User found:', user ? 'yes' : 'no');
+    const user = await db.oneOrNone(
+      "SELECT id, username, password FROM users WHERE username = $1",
+      [username]
+    );
+    console.log("User found:", user ? "yes" : "no");
 
     if (!user) {
-      return res.render('pages/login', {
-        message: 'No account found. Please check your credentials.',
+      return res.render("pages/login", {
+        message: "No account found. Please check your credentials.",
         error: true,
       });
     }
 
-    console.log('Comparing passwords...');
+    console.log("Comparing passwords...");
     const match = await bcrypt.compare(password, user.password);
-    console.log('Password match:', match ? 'yes' : 'no');
+    console.log("Password match:", match ? "yes" : "no");
 
     if (!match) {
-      return res.render('pages/login', {
-        message: 'Incorrect username or password.',
+      return res.render("pages/login", {
+        message: "Incorrect username or password.",
         error: true,
       });
     }
 
     // Save user in session with ID and username
-    req.session.user = { 
+    req.session.user = {
       id: user.id,
-      username: user.username 
+      username: user.username,
     };
-    console.log('Setting session user:', req.session.user);
+    console.log("Setting session user:", req.session.user);
 
     req.session.save((err) => {
       if (err) {
-        console.error('Session save error:', err);
-        return res.render('pages/login', {
-          message: 'Error saving session.',
+        console.error("Session save error:", err);
+        return res.render("pages/login", {
+          message: "Error saving session.",
           error: true,
         });
       }
-      console.log('Session saved, redirecting to /home');
-      res.redirect('/home');
+      console.log("Session saved, redirecting to /home");
+      res.redirect("/home");
     });
   } catch (err) {
-    console.error('Login error:', err);
-    res.render('pages/login', {
-      message: 'An error occurred. Please try again.',
+    console.error("Login error:", err);
+    res.render("pages/login", {
+      message: "An error occurred. Please try again.",
       error: true,
     });
   }
@@ -294,42 +297,42 @@ app.post('/login', async (req, res) => {
 
 /* ---------------------- Home ----------------------- */
 
-app.get('/home', (req, res) => {
+app.get("/home", (req, res) => {
   // Check if user is logged in
   if (!req.session.user) {
-    return res.redirect('/login');
+    return res.redirect("/login");
   }
   // Serve the static home.html file
-  res.sendFile(path.join(__dirname, 'home.html'));
+  res.sendFile(path.join(__dirname, "home.html"));
 });
 
 /* --------------------- Logout ---------------------- */
 
-app.get('/logout', (req, res) => {
+app.get("/logout", (req, res) => {
   req.session.destroy((err) => {
     if (err) {
-      console.error('Session destroy error:', err);
+      console.error("Session destroy error:", err);
     }
-    res.redirect('/login');
+    res.redirect("/login");
   });
 });
 
 /* --------------------- Protected Pages ---------------------- */
 
-app.get('/trade-history', requireAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, 'trade-history.html'));
+app.get("/trade-history", requireAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, "trade-history.html"));
 });
 
-app.get('/tradecomparison', requireAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, 'tradecomparison.html'));
+app.get("/tradecomparison", requireAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, "tradecomparison.html"));
 });
 
-app.get('/UserProfile', requireAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, 'UserProfile.html'));
+app.get("/UserProfile", requireAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, "UserProfile.html"));
 });
 
-app.get('/graph', requireAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, 'graph.html'));
+app.get("/graph", requireAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, "graph.html"));
 });
 
 /* --------------------- Original API Routes for Team ---------------------- */
@@ -361,52 +364,56 @@ app.get("/home.html", (req, res) => {
 });
 
 // Save a trade
-app.post('/save-trade', async (req, res) => {
+app.post("/save-trade", async (req, res) => {
   const query = `
     INSERT INTO trades (player_received, player_traded, fairness, date)
     VALUES ($1, $2, $3, $4)
     RETURNING *;
   `;
-  
+
   try {
     const result = await db.one(query, [
       req.body.playerReceived,
       req.body.playerTraded,
       req.body.fairness,
-      req.body.date
+      req.body.date,
     ]);
     res.json({ success: true, trade: result });
   } catch (error) {
-    console.error('Error saving trade:', error);
-    res.status(500).json({ error: 'Failed to save trade' });
+    console.error("Error saving trade:", error);
+    res.status(500).json({ error: "Failed to save trade" });
   }
 });
 
 // Get all trades
-app.get('/get-trades', async (req, res) => {
-  const query = 'SELECT * FROM trades ORDER BY id DESC';
-  
+app.get("/get-trades", async (req, res) => {
+  const query = "SELECT * FROM trades ORDER BY id DESC";
+
   try {
     const result = await db.any(query);
     res.json(result);
   } catch (error) {
-    console.error('Error getting trades:', error);
-    res.status(500).json({ error: 'Failed to get trades' });
+    console.error("Error getting trades:", error);
+    res.status(500).json({ error: "Failed to get trades" });
   }
 });
 
 // Delete a trade
-app.delete('/delete-trade/:id', async (req, res) => {
+app.delete("/delete-trade/:id", async (req, res) => {
   const tradeId = req.params.id;
-  const query = 'DELETE FROM trades WHERE id = $1';
-  
+  const query = "DELETE FROM trades WHERE id = $1";
+
   try {
     await db.none(query, [tradeId]);
     res.json({ success: true });
   } catch (error) {
-    console.error('Error deleting trade:', error);
-    res.status(500).json({ error: 'Failed to delete trade' });
+    console.error("Error deleting trade:", error);
+    res.status(500).json({ error: "Failed to delete trade" });
   }
+});
+
+app.get("/get-user-profile", (req, res) => {
+  console.log(req.session.user.id);
 });
 
 app.listen(port, () => {
