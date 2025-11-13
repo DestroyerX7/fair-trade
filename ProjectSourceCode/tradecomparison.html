@@ -960,7 +960,7 @@ document.getElementById('saveTradeBtn').addEventListener('click', () => {
 
 <div style="text-align: center;">
   <button id="saveTradeBtn" class="save-button">
-      💾 Save Trade
+    Save Trade
   </button>
 </div>
 
@@ -1168,12 +1168,37 @@ function useMockData() {
     updateTradeSummary(player1Stats, player2Stats);
 }
 
-document.getElementById('saveTradeBtn').addEventListener('click', () => {
+document.getElementById('saveTradeBtn').addEventListener('click', async () => {
     const player1 = document.getElementById('player1Name').textContent;
     const player2 = document.getElementById('player2Name').textContent;
+    const fairness = document.getElementById('fairnessPercentage').textContent;
+    
+    const trade = {
+        playerReceived: player1,
+        playerTraded: player2,
+        fairness: fairness,
+        date: new Date().toLocaleDateString('en-US')
+    };
 
-    console.log('Saving trade:', player1, '<->', player2);
-    alert(`Trade saved: ${player1} vs ${player2}`);
+    try {
+        const response = await fetch('/save-trade', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(trade)
+        });
+
+        if (response.ok) {
+            alert(`Trade saved successfully: ${player1} ↔ ${player2}`);
+            window.location.href = 'trade-history.html';
+        } else {
+            throw new Error('Failed to save trade');
+        }
+    } catch (error) {
+        console.error('Error saving trade:', error);
+        alert('Failed to save trade. Please try again.');
+    }
 });
 </script>
 

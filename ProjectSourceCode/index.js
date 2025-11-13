@@ -6,6 +6,8 @@ const port = 3000;
 const path = require("path");
 
 app.use(express.static(__dirname));
+
+app.use(express.json());
 // database configuration
 const dbConfig = {
   host: "db", // the database server
@@ -55,6 +57,55 @@ app.get("/get-player-stats-by-week", async (req, res) => {
 
 app.get("/home.html", (req, res) => {
   res.sendFile(path.join(__dirname, "home.html"));
+});
+
+// Save a trade
+app.post('/save-trade', async (req, res) => {
+  const query = `
+    INSERT INTO trades (player_received, player_traded, fairness, date)
+    VALUES ($1, $2, $3, $4)
+    RETURNING *;
+  `;
+  
+  try {
+    const result = await db.one(query, [
+      req.body.playerReceived,
+      req.body.playerTraded,
+      req.body.fairness,
+      req.body.date
+    ]);
+    res.json({ success: true, trade: result });
+  } catch (error) {
+    console.error('Error saving trade:', error);
+    res.status(500).json({ error: 'Failed to save trade' });
+  }
+});
+
+// Get all trades
+app.get('/get-trades', async (req, res) => {
+  const query = 'SELECT * FROM trades ORDER BY id DESC';
+  
+  try {
+    const result = await db.any(query);
+    res.json(result);
+  } catch (error) {
+    console.error('Error getting trades:', error);
+    res.status(500).json({ error: 'Failed to get trades' });
+  }
+});
+
+// Delete a trade
+app.delete('/delete-trade/:id', async (req, res) => {
+  const tradeId = req.params.id;
+  const query = 'DELETE FROM trades WHERE id = $1';
+  
+  try {
+    await db.none(query, [tradeId]);
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting trade:', error);
+    res.status(500).json({ error: 'Failed to delete trade' });
+  }
 });
 
 app.listen(port, () => {
