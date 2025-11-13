@@ -80,11 +80,6 @@
             font-size: 16px;
             cursor: pointer;
         }
-        #playerChartContainer {
-            margin-top: 40px;
-            display: flex;
-            justify-content: center;
-        }
     </style>
 </head>
 
@@ -127,10 +122,6 @@
     </p>
     
 </p>
-<div id="playerChartContainer">
-    <canvas id="firstPlayerChart" width="400" height="250" style="margin-right: 40px;"></canvas>
-    <canvas id="secondPlayerChart" width="400" height="250"></canvas>
-</div>
 <script>
     let allPlayersList = [];
 let chartInstances = { firstPlayerChart: null, secondPlayerChart: null };
@@ -183,7 +174,7 @@ function SearchFunction(inputId, listId, chartId) {
     });
 }
 
-    
+   
 
     SearchFunction("firstPlayerBox", "firstSuggestions", "firstPlayerChart");
     SearchFunction("secondPlayerBox", "secondSuggestions", "secondPlayerChart");
