@@ -17,11 +17,72 @@ const dbConfig = {
 
 const db = pgp(dbConfig);
 
+const createPlayersTable = `
+CREATE TABLE IF NOT EXISTS sleeper_players (
+  player_id        VARCHAR(32) PRIMARY KEY,
+  first_name       VARCHAR(64),
+  last_name        VARCHAR(64),
+  position         VARCHAR(8),
+  team             VARCHAR(8),
+  search_full_name VARCHAR(128),
+  search_last_name VARCHAR(64)
+);
+`;
+
+async function populatePlayersTable() {
+  try {
+    console.log("Fetching Sleeper players");
+    const response = await axios.get("https://api.sleeper.app/v1/players/nfl");
+    const data = response.data;
+
+    const insertQuery = `
+      INSERT INTO sleeper_players (
+        player_id, first_name, last_name, position, team, search_full_name, search_last_name
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      ON CONFLICT (player_id) DO UPDATE
+      SET first_name = EXCLUDED.first_name,
+          last_name = EXCLUDED.last_name,
+          position = EXCLUDED.position,
+          team = EXCLUDED.team,
+          search_full_name = EXCLUDED.search_full_name,
+          search_last_name = EXCLUDED.search_last_name;
+    `;
+
+    let count = 0;
+    for (const playerId in data) {
+      const p = data[playerId];
+      const values = [
+        playerId,
+        p.first_name || "",
+        p.last_name || "",
+        p.position || null,
+        p.team || null,
+        p.search_full_name || null,
+        p.search_last_name || null,
+      ];
+      await db.none(insertQuery, values);
+      count++;
+    }
+
+    console.log(`Sleeper players table populated with ${count} players.`);
+  } catch (error) {
+    console.error("Error populating players table:", error.message);
+  }
+}
+
+
 // test your database
 db.connect()
-  .then((obj) => {
+  .then(async (obj) => {
     console.log("Database connection successful"); // you can view this message in the docker compose logs
     obj.done(); // success, release the connection;
+
+    //Ensure player table exists
+    await db.none(createPlayersTable)
+
+    await populatePlayersTable();
+
+    console.log("Player table ready to use");
   })
   .catch((error) => {
     console.log("ERROR:", error.message || error);
@@ -30,6 +91,8 @@ db.connect()
 app.get("/", (req, res) => {
   res.send("Hello World!");
 });
+
+
 
 app.post("/sign-up", async (req, res) => {
   const { username, password } = req.body;
