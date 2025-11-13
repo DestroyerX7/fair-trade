@@ -80,11 +80,6 @@
             font-size: 16px;
             cursor: pointer;
         }
-        #playerChartContainer {
-            margin-top: 40px;
-            display: flex;
-            justify-content: center;
-        }
     </style>
 </head>
 
@@ -94,6 +89,7 @@
   <a href="tradecomparison.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade Comparison</a>
   <a href="trade-history.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade History</a>
   <a href="graph.html" style="color: white; text-decoration: none; margin: 0 20px;">Graph</a>
+  <a href="/logout" style="color: white; text-decoration: none; margin: 0 20px;">Logout</a>
 </nav>
 <table class="header">
 <tr>
@@ -127,10 +123,6 @@
     </p>
     
 </p>
-<div id="playerChartContainer">
-    <canvas id="firstPlayerChart" width="400" height="250" style="margin-right: 40px;"></canvas>
-    <canvas id="secondPlayerChart" width="400" height="250"></canvas>
-</div>
 <script>
     let allPlayersList = [];
     let chartInstances = { firstPlayerChart: null, secondPlayerChart: null };
@@ -169,45 +161,7 @@
         });
     }
 
-    async function showPlayerStats(playerId, playerName, chartId) {
-        fetch(`/get-player-stats-by-week?playerId=${playerId}`)
-            .then(response => response.json())
-            .then(stats => {
-                console.log("Stats for", playerName, stats);
-
-                const validWeeks = Object.keys(stats).filter(week => stats[week]);
-                const points = validWeeks.map(week => stats[week].pts_ppr || 0);
-
-                const ctx = document.getElementById(chartId).getContext('2d');
-                if (chartInstances[chartId]) chartInstances[chartId].destroy();
-
-                chartInstances[chartId] = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: validWeeks,
-                        datasets: [{
-                            label: `${playerName} Weekly Fantasy Points`,
-                            data: points,
-                            borderColor: chartId === "firstPlayerChart" ? 'blue' : 'green',
-                            fill: false,
-                            tension: 0.2
-                        }]
-                    },
-                    options: {
-                        responsive: false,
-                        plugins: {
-                            legend: {
-                                display: false,
-                                onClick: null   
-                            }
-                        },
-                        scales: {
-                            y: { beginAtZero: true }
-                        }
-                    }
-                });
-            });
-    }
+   
 
     SearchFunction("firstPlayerBox", "firstSuggestions", "firstPlayerChart");
     SearchFunction("secondPlayerBox", "secondSuggestions", "secondPlayerChart");

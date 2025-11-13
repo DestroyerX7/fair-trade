@@ -45,45 +45,60 @@ CREATE TABLE IF NOT EXISTS sleeper_players (
 `;
 
 async function populatePlayersTable() {
-  try {
-    console.log("Fetching Sleeper players");
-    const response = await axios.get("https://api.sleeper.app/v1/players/nfl");
-    const data = response.data;
+  console.log("Fetching Sleeper players...");
+  const { data } = await axios.get("https://api.sleeper.app/v1/players/nfl", {
+    timeout: 30000,
+    maxContentLength: Infinity,
+    maxBodyLength: Infinity,
+  });
 
-    const insertQuery = `
-      INSERT INTO sleeper_players (
-        player_id, first_name, last_name, position, team, search_full_name, search_last_name
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
-      ON CONFLICT (player_id) DO UPDATE
-      SET first_name = EXCLUDED.first_name,
-          last_name = EXCLUDED.last_name,
-          position = EXCLUDED.position,
-          team = EXCLUDED.team,
-          search_full_name = EXCLUDED.search_full_name,
-          search_last_name = EXCLUDED.search_last_name;
-    `;
-
-    let count = 0;
-    for (const playerId in data) {
-      const p = data[playerId];
-      const values = [
-        playerId,
-        p.first_name || "",
-        p.last_name || "",
-        p.position || null,
-        p.team || null,
-        p.search_full_name || null,
-        p.search_last_name || null,
-      ];
-      await db.none(insertQuery, values);
-      count++;
-    }
-
-    console.log(`Sleeper players table populated with ${count} players.`);
-  } catch (error) {
-    console.error("Error populating players table:", error.message);
+  // Flatten the Sleeper data into an array of rows
+  const rows = [];
+  for (const player_id in data) {
+    const p = data[player_id] || {};
+    rows.push({
+      player_id,
+      first_name: p.first_name || "",
+      last_name:  p.last_name  || "",
+      position:   p.position   || null,
+      team:       p.team       || null,
+      search_full_name: p.search_full_name || null,
+      search_last_name: p.search_last_name || null,
+    });
   }
+  if (!rows.length) return;
+
+  // 2) ColumnSet + bulk INSERT ... ON CONFLICT
+  const cs = new pgp.helpers.ColumnSet(
+    [
+      "player_id",
+      "first_name",
+      "last_name",
+      "position",
+      "team",
+      "search_full_name",
+      "search_last_name",
+    ],
+    { table: "sleeper_players" }
+  );
+
+  const insertSql =
+    pgp.helpers.insert(rows, cs) +
+    ` ON CONFLICT (player_id) DO UPDATE SET
+        first_name = EXCLUDED.first_name,
+        last_name  = EXCLUDED.last_name,
+        position   = EXCLUDED.position,
+        team       = EXCLUDED.team,
+        search_full_name = EXCLUDED.search_full_name,
+        search_last_name = EXCLUDED.search_last_name;`;
+
+  // 3) Single transaction (all-or-nothing)
+  await db.tx(t => t.none(insertSql));
+
+  console.log(`Populated/updated ${rows.length} players.`);
 }
+
+
 
 // test your database
 db.connect()
