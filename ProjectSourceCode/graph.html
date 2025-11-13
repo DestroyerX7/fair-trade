@@ -1,51 +1,168 @@
 <!DOCTYPE html>
 <html>
-<head>  
-    <title>Graph page</title>
+<head>
+    <title>Player Stats Graph</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background: #f2f2f2;
+        }
+
+        input {
+            width: 50%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+            margin-bottom: 10px;
+        }
+
+        .suggestions {
+            width: 50%;
+            margin: 0 auto;
+            background: white;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            text-align: left;
+            max-height: 150px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .suggestions div {
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        .suggestions div:hover {
+            background: #eee;
+        }
+
+        canvas {
+            margin-top: 40px;
+        }
+    </style>
 </head>
+
 <body>
-    <nav style="background-color: blue; padding: 12px; text-align: center;">
-      <a href="home.html" style="color: white; text-decoration: none; margin: 0 20px;">Home</a>
-      <a href="tradecomparison.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade Comparison</a>
-      <a href="trade-history.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade History</a>
-      <a href="graph.html" style="color: white; text-decoration: none; margin: 0 20px;">Graph</a>
-    </nav>
 
-    <h2 style="text-align:center;">Dallas Clark - Weekly Fantasy Points</h2>
+<h1>Player Statistics Graph</h1>
 
-    <div style="width: 600px; margin: 20px auto;">
-      <canvas id="playerGraph"></canvas>
-    </div>
+<input type="text" id="playerSearch" placeholder="Search player...">
+<div id="suggestList" class="suggestions"></div>
 
-    <script>
-      const weeks = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"];
-      const points = [12.5, 9.3, 15.8, 7.0, 18.2, 11.4];
-      const ctx = document.getElementById("playerGraph").getContext("2d");
-      new Chart(ctx, {
-          type: "line",
-          data: {
-              labels: weeks,
-              datasets: [{
-                  label: "Player Fantasy Points",
-                  data: points,
-                  borderColor: "blue",
-                  borderWidth: 2,
-                  fill: false,
-                  tension: 0.2
-              }]
-          },
-          options: {
-              scales: {
-                  y: { beginAtZero: true }
-              },
+<canvas id="playerGraph" width="800" height="350"></canvas>
+
+<script>
+let allPlayers = [];
+let chart = null;
+
+fetch("/get-players")
+    .then(res => res.json())
+    .then(data => {
+        allPlayers = Object.keys(data)
+            .map(id => {
+                const p = data[id];
+                const fullName = p.full_name ||
+                    `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
+
+                return {
+                    player_id: id,
+                    full_name: fullName,
+                    position: p.position || "",
+                    team: p.team || "",
+                    fantasy_positions: p.fantasy_positions || []
+                };
+            })
+            .filter(p =>
+                p.full_name &&
+                p.fantasy_positions.length > 0 &&  
+                ["QB", "RB", "WR", "TE"].includes(p.fantasy_positions[0])
+            );
+
+        console.log("Loaded active fantasy players:", allPlayers.length);
+    });
+
+
+document.getElementById("playerSearch").addEventListener("input", () => {
+    const text = document.getElementById("playerSearch").value.toLowerCase();
+    const box = document.getElementById("suggestList");
+    box.innerHTML = "";
+
+    if (text.length < 1) {
+        box.style.display = "none";
+        return;
+    }
+
+    const matches = allPlayers
+        .filter(p => p.full_name.toLowerCase().includes(text))
+        .slice(0, 7);
+
+    matches.forEach(player => {
+        const div = document.createElement("div");
+        div.textContent = `${player.full_name} (${player.fantasy_positions[0]} - ${player.team || "FA"})`;
+        div.onclick = () => {
+            document.getElementById("playerSearch").value = player.full_name;
+            box.style.display = "none";
+            loadStats(player.player_id, player.full_name);
+        };
+        box.appendChild(div);
+    });
+
+    box.style.display = matches.length > 0 ? "block" : "none";
+});
+async function loadStats(playerId, name) {
+    console.log("Fetching stats for:", playerId);
+
+    const res = await fetch(`/get-player-stats-by-week?playerId=${playerId}`);
+    const stats = await res.json();
+
+    console.log("API STATS:", stats);
+
+    const weeks = Object.keys(stats)
+        .map(Number)
+        .filter(w => stats[w] !== null);
+
+const points = weeks.map(w =>
+    stats[w]?.stats?.pts_ppr ??
+    stats[w]?.stats?.pts_half_ppr ??
+    stats[w]?.stats?.pts_std ??
+    0
+);
+    const ctx = document.getElementById("playerGraph").getContext("2d");
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: weeks,
+            datasets: [{
+                label: `${name} Weekly Fantasy Points`,
+                data: points,
+                borderColor: "blue",
+                borderWidth: 2,
+                fill: false,
+                tension: 0.2
+            }]
+        },
+        options: {
+            responsive: false,
             plugins: {
-                legend: {
-                    display: false
-                }
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
             }
-          }
-      });
-  </script>
+        }
+    });
+}
+</script>
+
 </body>
 </html>
