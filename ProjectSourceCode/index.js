@@ -122,6 +122,14 @@ app.use(
   })
 );
 
+// Authentication middleware
+const requireAuth = (req, res, next) => {
+  if (!req.session.user) {
+    return res.redirect('/login');
+  }
+  next();
+};
+
  // API Routes
 
 // Root -> login
@@ -222,7 +230,7 @@ app.post('/login', async (req, res) => {
       });
     }
 
-    const user = await db.oneOrNone('SELECT username, password FROM users WHERE username = $1', [username]);
+    const user = await db.oneOrNone('SELECT id, username, password FROM users WHERE username = $1', [username]);
     console.log('User found:', user ? 'yes' : 'no');
 
     if (!user) {
@@ -243,8 +251,11 @@ app.post('/login', async (req, res) => {
       });
     }
 
-    // Save user in session
-    req.session.user = { username: user.username };
+    // Save user in session with ID and username
+    req.session.user = { 
+      id: user.id,
+      username: user.username 
+    };
     console.log('Setting session user:', req.session.user);
 
     req.session.save((err) => {
@@ -287,6 +298,24 @@ app.get('/logout', (req, res) => {
     }
     res.redirect('/login');
   });
+});
+
+/* --------------------- Protected Pages ---------------------- */
+
+app.get('/trade-history', requireAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, 'trade-history.html'));
+});
+
+app.get('/tradecomparison', requireAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, 'tradecomparison.html'));
+});
+
+app.get('/UserProfile', requireAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, 'UserProfile.html'));
+});
+
+app.get('/graph', requireAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, 'graph.html'));
 });
 
 /* --------------------- Original API Routes for Team ---------------------- */
