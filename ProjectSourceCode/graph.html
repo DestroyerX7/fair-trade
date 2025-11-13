@@ -51,6 +51,7 @@
         canvas {
             margin-top: 40px;
         }
+
     </style>
 </head>
 
@@ -67,8 +68,13 @@
 
 <input type="text" id="playerSearch" placeholder="Search player...">
 <div id="suggestList" class="suggestions"></div>
-
-<canvas id="playerGraph" width="800" height="350"></canvas>
+<div style="font-size:20px; font-weight:bold; margin-left:-1000px;">
+    Fantasy Points
+</div>
+</div><canvas id="playerGraph" width="800" height="350"></canvas>
+<div style="font-size:20px; font-weight:bold; text-align:center; margin-top:5px;">
+    Week
+</div>
 
 <script>
 let allPlayers = [];
