@@ -18,8 +18,8 @@ CREATE TABLE IF NOT EXISTS players (
 CREATE TABLE IF NOT EXISTS trades (
     id SERIAL PRIMARY KEY,
 
-    playerReceived VARCHAR(64) NOT NULL,
-    playerTraded VARCHAR(64) NOT NULL,
+    player_received VARCHAR(64) NOT NULL,
+    player_traded VARCHAR(64) NOT NULL,
     fairness VARCHAR(64) NOT NULL,
     date VARCHAR(64) NOT NULL
 );

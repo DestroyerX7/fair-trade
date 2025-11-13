@@ -1044,17 +1044,31 @@ async function loadPlayerStats(playerData) {
 
 async function loadPlayerData() {
     const params = new URLSearchParams(window.location.search);
-    const player1Name = params.get('player1');
-    const player2Name = params.get('player2');
+    const player1Id = params.get('player1');
+    const player2Id = params.get('player2');
 
-    if (player1Name && player2Name) {
+    console.log('URL search params:', window.location.search);
+    console.log('Loading players by ID:', player1Id, player2Id);
+    console.log('Total players in list:', allPlayersList.length);
+
+    if (player1Id && player2Id) {
+        // Try searching by player_id first, then fall back to id
         const player1Data = allPlayersList.find(p => 
-            p && p.full_name && p.full_name.toLowerCase() === player1Name.toLowerCase()
+            p && (
+                (p.player_id && p.player_id.toString() === player1Id) ||
+                (p.id && p.id.toString() === player1Id)
+            )
         );
         
         const player2Data = allPlayersList.find(p => 
-            p && p.full_name && p.full_name.toLowerCase() === player2Name.toLowerCase()
+            p && (
+                (p.player_id && p.player_id.toString() === player2Id) ||
+                (p.id && p.id.toString() === player2Id)
+            )
         );
+
+        console.log('Found player 1:', player1Data);
+        console.log('Found player 2:', player2Data);
 
         if (player1Data && player2Data) {
             const player1Stats = await loadPlayerStats(player1Data);
@@ -1064,6 +1078,10 @@ async function loadPlayerData() {
             updatePlayerCard(player2Stats, '2');
             updateComparisonBars(player1Stats, player2Stats);
             updateTradeSummary(player1Stats, player2Stats);
+        } else {
+            console.error('Could not find one or both players');
+            if (!player1Data) console.error('Player 1 not found with ID:', player1Id);
+            if (!player2Data) console.error('Player 2 not found with ID:', player2Id);
         }
     }
 }
