@@ -127,6 +127,12 @@
         style="color: white; text-decoration: none; margin: 0 20px"
         >Graph</a
       >
+
+      <a
+        href="/logout"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Log Out</a
+      >
     </nav>
 
     <div class="container">
@@ -206,5 +212,13 @@
         <div class="rating-value">85%</div>
       </div>
     </div>
+
+    <script>
+      function getUserProfile() {
+        fetch("/get-user-profile");
+      }
+
+      getUserProfile();
+    </script>
   </body>
 </html>
