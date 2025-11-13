@@ -133,81 +133,57 @@
 </div>
 <script>
     let allPlayersList = [];
-    let chartInstances = { firstPlayerChart: null, secondPlayerChart: null };
-    fetch("/get-players")
-        .then(reply => reply.json())
-        .then(info => {
-            allPlayersList = Object.values(info);
-            console.log("Got all players:", allPlayersList.length);
-        })
-        .catch(error => console.log("Could not get players:", error));
-    function SearchFunction(inputId, listId, chartId) {
-        const textBox = document.getElementById(inputId);
-        const suggestionList = document.getElementById(listId);
+let chartInstances = { firstPlayerChart: null, secondPlayerChart: null };
 
-        textBox.addEventListener("input", () => {
-            const typedText = textBox.value.toLowerCase();
-            suggestionList.innerHTML = "";
+// Add these to store selected player IDs
+let selectedPlayer1Id = null;
+let selectedPlayer2Id = null;
 
-            if (typedText.length === 0) return;
+fetch("/get-players")
+    .then(reply => reply.json())
+    .then(info => {
+        allPlayersList = Object.values(info);
+        console.log("Got all players:", allPlayersList.length);
+    })
+    .catch(error => console.log("Could not get players:", error));
 
-            const foundPlayers = allPlayersList
-                .filter(player => player && player.full_name && player.full_name.toLowerCase().includes(typedText))
-                .slice(0, 5);
+function SearchFunction(inputId, listId, chartId) {
+    const textBox = document.getElementById(inputId);
+    const suggestionList = document.getElementById(listId);
 
-            foundPlayers.forEach(player => {
-                const choice = document.createElement("div");
-                choice.textContent = `${player.full_name} (${player.position || ""} - ${player.team || "FA"})`;
-                choice.onclick = () => {
-                    console.log("Selected player:", player);
-                    textBox.value = player.full_name;
-                    suggestionList.innerHTML = "";
-                    showPlayerStats(player.player_id, player.full_name, chartId);
-                };
-                suggestionList.appendChild(choice);
-            });
+    textBox.addEventListener("input", () => {
+        const typedText = textBox.value.toLowerCase();
+        suggestionList.innerHTML = "";
+
+        if (typedText.length === 0) return;
+
+        const foundPlayers = allPlayersList
+            .filter(player => player && player.full_name && player.full_name.toLowerCase().includes(typedText))
+            .slice(0, 5);
+
+        foundPlayers.forEach(player => {
+            const choice = document.createElement("div");
+            choice.textContent = `${player.full_name} (${player.position || ""} - ${player.team || "FA"})`;
+            choice.onclick = () => {
+                console.log("Selected player:", player);
+                textBox.value = player.full_name;
+                suggestionList.innerHTML = "";
+                
+                // Store the player ID based on which input box this is
+                if (inputId === "firstPlayerBox") {
+                    selectedPlayer1Id = player.player_id || player.id;
+                } else {
+                    selectedPlayer2Id = player.player_id || player.id;
+                }
+                
+                showPlayerStats(player.player_id, player.full_name, chartId);
+            };
+            suggestionList.appendChild(choice);
         });
-    }
+    });
+}
 
-    async function showPlayerStats(playerId, playerName, chartId) {
-        fetch(`/get-player-stats-by-week?playerId=${playerId}`)
-            .then(response => response.json())
-            .then(stats => {
-                console.log("Stats for", playerName, stats);
-
-                const validWeeks = Object.keys(stats).filter(week => stats[week]);
-                const points = validWeeks.map(week => stats[week].pts_ppr || 0);
-
-                const ctx = document.getElementById(chartId).getContext('2d');
-                if (chartInstances[chartId]) chartInstances[chartId].destroy();
-
-                chartInstances[chartId] = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: validWeeks,
-                        datasets: [{
-                            label: `${playerName} Weekly Fantasy Points`,
-                            data: points,
-                            borderColor: chartId === "firstPlayerChart" ? 'blue' : 'green',
-                            fill: false,
-                            tension: 0.2
-                        }]
-                    },
-                    options: {
-                        responsive: false,
-                        plugins: {
-                            legend: {
-                                display: false,
-                                onClick: null   
-                            }
-                        },
-                        scales: {
-                            y: { beginAtZero: true }
-                        }
-                    }
-                });
-            });
-    }
+    
 
     SearchFunction("firstPlayerBox", "firstSuggestions", "firstPlayerChart");
     SearchFunction("secondPlayerBox", "secondSuggestions", "secondPlayerChart");
@@ -223,8 +199,14 @@ analyzeBtn.addEventListener("click", () => {
         return;
     }
 
-    // Redirect to tradecomparison.html with URL parameters
-    const url = `tradecomparison.html?player1=${encodeURIComponent(player1)}&player2=${encodeURIComponent(player2)}`;
+    if (!selectedPlayer1Id || !selectedPlayer2Id) {
+        alert("Please select players from the dropdown list.");
+        return;
+    }
+
+    // Redirect to tradecomparison.html with player IDs instead of names
+    const url = `tradecomparison.html?player1=${selectedPlayer1Id}&player2=${selectedPlayer2Id}`;
+    console.log("Navigating to:", url);
     window.location.href = url;
 });
 
