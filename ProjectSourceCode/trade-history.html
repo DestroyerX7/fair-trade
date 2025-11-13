@@ -6,11 +6,27 @@
     <title>Trade History</title>
   </head>
   <body>
-    <nav style="background-color: blue; padding: 12px; text-align: center;">
-      <a href="home.html" style="color: white; text-decoration: none; margin: 0 20px;">Home</a>
-      <a href="tradecomparison.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade Comparison</a>
-      <a href="trade-history.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade History</a>
-      <a href="graph.html" style="color: white; text-decoration: none; margin: 0 20px;">Graph</a>
+    <nav style="background-color: blue; padding: 12px; text-align: center">
+      <a
+        href="home.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Home</a
+      >
+      <a
+        href="tradecomparison.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Trade Comparison</a
+      >
+      <a
+        href="trade-history.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Trade History</a
+      >
+      <a
+        href="graph.html"
+        style="color: white; text-decoration: none; margin: 0 20px"
+        >Graph</a
+      >
     </nav>
     <div style="margin: 0 128px">
       <table
@@ -24,7 +40,7 @@
             <th>Date</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="table-body">
           <tr>
             <td>Patrick Mahomes</td>
             <td>Josh Allen</td>
@@ -146,5 +162,32 @@
         </tbody>
       </table>
     </div>
+
+    <script>
+      const tableBody = document.getElementById("table-body");
+
+      async function getUserTrades() {
+        const trades = await fetch(
+          `http://localhost:3000/get-user-trades?userId=${1}`
+        );
+
+        console.log(trades);
+
+        trades.forEach((trade) => {
+          const row = document.createElement("tr");
+
+          row.innerHTML = `
+          <td>${trade.playerRecieved}</td>
+          <td>${trade.playerTraded}</td>
+          <td>${trade.fairness}</td>
+          <td>${trade.date}</td>
+        `;
+
+          tableBody.appendChild(row);
+        });
+      }
+
+      getUserTrades();
+    </script>
   </body>
 </html>

@@ -57,6 +57,21 @@ app.get("/home.html", (req, res) => {
   res.sendFile(path.join(__dirname, "home.html"));
 });
 
+app.get("/get-user-trades", async (req, res) => {
+  const { userId } = req.query;
+
+  const tempData = [
+    {
+      playerRecieved: "Josh Allen",
+      playerTraded: "Sauce Garner",
+      fairness: "1",
+      date: "11/09/2025",
+    },
+  ];
+
+  res.send(tempData);
+});
+
 app.listen(port, () => {
   console.log(`Listening on port ${port}...`);
 });
