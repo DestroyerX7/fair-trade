@@ -1,0 +1,33 @@
+User Acceptance Testing:
+Feature 1: User should be able to type a player's name into either of the 2 search bar
+on home page and a list of possible matches appears. Clicking one of the suggestions fills the box with the player’s name.
+
+Acceptance criteria: The user can type a player’s name in either search box and see matching results. The user can click on a name to select it into the search bar. If no matches are found, no list appears.
+
+Test scenario: Type in a player's name, suggestions should appear based on real player data. The user should be able to click a player name to fill the search box.
+
+Test data: 
+Valid Player Names: Patrick Mahomes
+Invalid Player Names: “zzzzzz”
+
+Test Environment:
+Localhost: http://localhost:3000/home.html
+
+Expected Test Results:
+Typing a valid player name shows matching player suggestions.
+Clicking a suggestion fills the input box with that player’s name.
+Typing invalid player name shows no suggestions.
+
+Testers: Us trying to search up players from the search bar
+
+Feature 2: The graph need to show some data
+
+Acceptance criteria:
+
+Test scenario:
+
+Feature 3: Have a static data base 
+
+Acceptance criteria:
+
+Test scenario:

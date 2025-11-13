@@ -3,9 +3,9 @@
 <html>
 <head>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
     <title>Fair Trade Home</title>
     <style>
+
         body {
             font-family: Arial, sans-serif;
             background-color: #f2f2f2;
@@ -89,7 +89,12 @@
 </head>
 
 <body>
-
+<nav style="background-color: blue; padding: 12px; text-align: center;">
+  <a href="home.html" style="color: white; text-decoration: none; margin: 0 20px;">Home</a>
+  <a href="tradecomparison.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade Comparison</a>
+  <a href="trade-history.html" style="color: white; text-decoration: none; margin: 0 20px;">Trade History</a>
+  <a href="graph.html" style="color: white; text-decoration: none; margin: 0 20px;">Graph</a>
+</nav>
 <table class="header">
 <tr>
     <td align="center">
@@ -117,7 +122,10 @@
 </table>
 
 <p>
-    <button class="trade-button" onclick="window.location.href='tradecomparison.html'">Analyze Trade</button>
+    <p>
+        <button class="trade-button" id="analyzeBtn">Analyze Trade</button>
+    </p>
+    
 </p>
 <div id="playerChartContainer">
     <canvas id="firstPlayerChart" width="400" height="250" style="margin-right: 40px;"></canvas>
@@ -203,6 +211,23 @@
 
     SearchFunction("firstPlayerBox", "firstSuggestions", "firstPlayerChart");
     SearchFunction("secondPlayerBox", "secondSuggestions", "secondPlayerChart");
+
+    const analyzeBtn = document.getElementById("analyzeBtn");
+
+analyzeBtn.addEventListener("click", () => {
+    const player1 = document.getElementById("firstPlayerBox").value.trim();
+    const player2 = document.getElementById("secondPlayerBox").value.trim();
+
+    if (!player1 || !player2) {
+        alert("Please select both players before analyzing the trade.");
+        return;
+    }
+
+    // Redirect to tradecomparison.html with URL parameters
+    const url = `tradecomparison.html?player1=${encodeURIComponent(player1)}&player2=${encodeURIComponent(player2)}`;
+    window.location.href = url;
+});
+
 
 </script>
 
