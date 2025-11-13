@@ -1,0 +1,183 @@
+/* Fantasy Trade Evaluator - Team Consistent Styling */
+
+/* Match team's color scheme and approach */
+:root {
+  --primary-blue: #007bff;
+  --background-gray: #f2f2f2;
+  --text-dark: #333;
+  --white: #ffffff;
+  --border-gray: #ccc;
+}
+
+/* Body - match home.html styling */
+body {
+  font-family: Arial, sans-serif;
+  background-color: var(--background-gray);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Container */
+.container {
+  max-width: 500px;
+  margin: 80px auto;
+  padding: 20px;
+}
+
+/* Login/Register Card - simplified to match team style */
+.card {
+  background-color: var(--white);
+  border: 2px solid var(--border-gray);
+  border-radius: 8px;
+  padding: 40px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  min-height: 400px;
+}
+
+.card-title {
+  color: var(--text-dark);
+  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+/* Form Styling - match team's input style */
+.form-control {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid var(--border-gray);
+  border-radius: 5px;
+  font-size: 16px;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+}
+
+.form-control.is-invalid {
+  border-color: #dc3545;
+}
+
+.form-control.is-valid {
+  border-color: #28a745;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: var(--text-dark);
+  font-size: 16px;
+}
+
+/* Button Styling - match team's blue theme */
+.btn-primary, .btn-success {
+  background-color: var(--primary-blue);
+  color: white;
+  border: none;
+  padding: 15px 20px;
+  border-radius: 5px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.btn-primary:hover, .btn-success:hover {
+  background-color: #0056b3;
+}
+
+.btn-success {
+  background-color: #28a745;
+}
+
+.btn-success:hover {
+  background-color: #1e7e34;
+}
+
+/* Navigation - match team's blue nav style */
+.navbar {
+  background-color: var(--primary-blue);
+  padding: 12px;
+  text-align: center;
+}
+
+.navbar-brand, .nav-link {
+  color: white !important;
+  text-decoration: none;
+  margin: 0 20px;
+  font-weight: bold;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+/* Alert Styling - simple and clean */
+.alert {
+  padding: 12px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.alert-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+/* Footer - simple and minimal */
+footer {
+  background-color: var(--text-dark);
+  color: white;
+  text-align: center;
+  padding: 20px 0;
+  margin-top: 50px;
+}
+
+/* Links */
+a {
+  color: var(--primary-blue);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Error messages */
+.text-danger {
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    margin: 20px auto;
+    padding: 15px;
+  }
+  
+  .card {
+    padding: 20px;
+  }
+  
+  .card-title {
+    font-size: 20px;
+  }
+}

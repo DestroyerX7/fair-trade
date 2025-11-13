@@ -1,0 +1,40 @@
+<div class="container mt-5">
+  {{#if message}}
+    <div class="alert alert-{{#if error}}danger{{else}}success{{/if}}" role="alert">
+      {{ message }}
+    </div>
+  {{/if}}
+
+  <div class="card">
+    <h2 class="card-title">Fantasy Trade Evaluator - Login</h2>
+    
+    <form id="login-form" action="/login" method="POST">
+      <label for="username" class="form-label">Username</label>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        class="form-control"
+        placeholder="Enter your username"
+        required
+      />
+
+      <label for="password" class="form-label">Password</label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        class="form-control"
+        placeholder="Enter your password"
+        required
+      />
+
+      <button type="submit" class="btn btn-primary">Login</button>
+    </form>
+
+    <p style="text-align: center; margin-top: 20px;">
+      Don't have an account? <a href="/register">Register here</a>
+    </p>
+  </div>
+</div>
+</div>
