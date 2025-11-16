@@ -366,8 +366,8 @@ app.get("/home.html", (req, res) => {
 // Save a trade
 app.post("/save-trade", async (req, res) => {
   const query = `
-    INSERT INTO trades (player_received, player_traded, fairness, date)
-    VALUES ($1, $2, $3, $4)
+    INSERT INTO trades (player_received, player_traded, fairness, date, user_id)
+    VALUES ($1, $2, $3, $4, $5)
     RETURNING *;
   `;
 
@@ -377,6 +377,7 @@ app.post("/save-trade", async (req, res) => {
       req.body.playerTraded,
       req.body.fairness,
       req.body.date,
+      req.session.user.id  
     ]);
     res.json({ success: true, trade: result });
   } catch (error) {
