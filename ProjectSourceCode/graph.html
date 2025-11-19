@@ -5,11 +5,16 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
+        :root {
+            --primary-blue: #007bff;
+        }
+
+        /* Basic page styling */
         body {
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             text-align: center;
             margin: 0;
-            padding: 0 0px 20px 0px;
+            padding: 0 0 20px 0;
             background: #f2f2f2;
         }
 
@@ -18,6 +23,7 @@
             margin-bottom: 20px;
         }
 
+        /* Player search bar */
         input {
             width: 60%;
             padding: 12px;
@@ -27,6 +33,7 @@
             margin-bottom: 10px;
         }
 
+        /* Dropdown for player search suggestions */
         .suggestions {
             width: 50%;
             margin: 0 auto;
@@ -48,279 +55,415 @@
             background: #eee;
         }
 
-        canvas {
-            margin-top: 40px;
+        /* Container to center the graph + sliders */
+        .graph-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
         }
-        :root {
-      --primary-blue: #007bff;
-    }
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f2f2;
-    }
+        canvas {
+            margin-top: 10px;
+        }
 
-    .navbar {
-      background: var(--primary-blue);
-      padding: 1rem 2rem;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-    
-    .nav-container {
-      max-width: 1400px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .nav-brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: white;
-      font-size: 1.25rem;
-      font-weight: bold;
-      text-decoration: none;
-    }
+        /* Top navbar styling */
+        .navbar {
+            background: var(--primary-blue);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-decoration: none;
+        }
 
-    .nav-brand svg {
-      width: 32px;
-      height: 32px;
-    }
-    
-    .nav-links {
-      display: flex;
-      list-style: none;
-      gap: 0.5rem;
-      margin: 0;
-      padding: 0;
-      align-items: center;
-    }
-    
-    .nav-links a {
-      color: white;
-      text-decoration: none;
-      padding: 0.625rem 1.25rem;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-      font-size: 0.95rem;
-      font-weight: bold;
-    }
-    
-    .nav-links a:hover {
-      background: rgba(255, 255, 255, 0.2);
-      text-decoration: none;
-    }
+        .nav-brand img {
+            width: 32px;
+            height: 32px;
+            filter: brightness(0) invert(1);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 0.5rem;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            text-decoration: none;
+        }
 
-    .nav-links a.active {
-      background: rgba(255, 255, 255, 0.3);
-      text-decoration: underline;
-    }
-    
-    .logout-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-left: 17rem;
-    }
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.3);
+            text-decoration: underline;
+        }
+        
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 17rem;
+        }
 
-    .logout-btn svg {
-      width: 18px;
-      height: 18px;
-    }
+        .logout-btn svg {
+            width: 18px;
+            height: 18px;
+        }
 
-    /* Demo content */
-    .demo-content {
-      max-width: 1400px;
-      margin: 2rem auto;
-      padding: 2rem;
-      background: white;
-      border: 2px solid #ccc;
-      border-radius: 8px;
-    }
+        /* Responsive tweaks for smaller screens */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
 
-    .demo-content h1 {
-      color: #333;
-      margin-bottom: 1rem;
-    }
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
 
-    .demo-content p {
-      color: #333;
-      line-height: 1.6;
-    }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
 
-    /* Responsive Design */
-    @media (max-width: 768px) {
-      .navbar {
-        padding: 1rem;
-      }
+            .nav-brand {
+                font-size: 1.1rem;
+            }
 
-      .nav-container {
-        flex-direction: column;
-        gap: 1rem;
-      }
+            input {
+                width: 80%;
+            }
 
-      .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-
-      .nav-brand {
-        font-size: 1.1rem;
-      }
-    }
-
+            .suggestions {
+                width: 80%;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
+  <!-- Simple navbar reused from the rest of the site -->
+  <nav class="navbar">
+      <div class="nav-container">
           <a href="/home" class="nav-brand">
-            <img src="https://cdn-icons-png.freepik.com/512/8407/8407702.png" alt="Logo" style="width: 32px; height: 32px; filter: brightness(0) invert(1);">
-            Fantasy Trade Analyzer
+              <img src="https://cdn-icons-png.freepik.com/512/8407/8407702.png" alt="Logo">
+              Fantasy Trade Analyzer
           </a>
           <ul class="nav-links">
-            <li><a href="/home">Home</a></li>
-            <li><a href="/tradecomparison">Trade Comparison</a></li>
-            <li><a href="/trade-history">Trade History</a></li>
-            <li><a href="/graph" class="active">Graph</a></li>
-            <li><a href="/UserProfile">Profile</a></li>
-            <li>
-              <a href="/logout" class="logout-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                  <polyline points="16 17 21 12 16 7"></polyline>
-                  <line x1="21" y1="12" x2="9" y2="12"></line>
-                </svg>
-                Logout
-              </a>
-            </li>
+              <li><a href="/home">Home</a></li>
+              <li><a href="/tradecomparison">Trade Comparison</a></li>
+              <li><a href="/trade-history">Trade History</a></li>
+              <li><a href="/graph" class="active">Graph</a></li>
+              <li><a href="/UserProfile">Profile</a></li>
+              <li>
+                  <a href="/logout" class="logout-btn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M9 21H5a2 2 0 0 1-2-2V5a 2 2 0 0 1 2-2h4"></path>
+                          <polyline points="16 17 21 12 16 7"></polyline>
+                          <line x1="21" y1="12" x2="9" y2="12"></line>
+                      </svg>
+                      Logout
+                  </a>
+              </li>
           </ul>
-        </div>
-      </nav>
+      </div>
+  </nav>
 
-<h1>Player Statistics Graph</h1>
+  <h1>Player Statistics Graph</h1>
 
-<input type="text" id="playerSearch" placeholder="Search player...">
-<div id="suggestList" class="suggestions"></div>
-<div style="font-size:20px; font-weight:bold; margin-left:-1000px;">
-    Fantasy Points
-</div>
-</div><canvas id="playerGraph" width="800" height="350"></canvas>
-<div style="font-size:20px; font-weight:bold; text-align:center; margin-top:5px;">
-    Week
-</div>
+  <!-- Player search input -->
+  <input type="text" id="playerSearch" placeholder="Search player...">
+  <div id="suggestList" class="suggestions"></div>
 
-<script>
-let allPlayers = [];
-let chart = null;
+  <!-- Graph and slider controls are centered together -->
+  <div class="graph-container">
+      <canvas id="playerGraph" width="800" height="350"></canvas>
 
-fetch("/get-players")
-    .then(res => res.json())
-    .then(data => {
-        allPlayers = Object.keys(data)
-            .map(id => {
-                const p = data[id];
-                const fullName = p.full_name ||
-                    `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
+      <!-- Week range sliders (controls which part of the season is shown) -->
+      <div id="sliderControls" style="margin-top: 20px;">
+          <label>
+              Start Week:
+              <input type="range" id="weekStart">
+              <span id="weekStartLabel"></span>
+          </label>
+          <label style="margin-left: 16px;">
+              End Week:
+              <input type="range" id="weekEnd">
+              <span id="weekEndLabel"></span>
+          </label>
+      </div>
+  </div>
 
-                return {
-                    player_id: id,
-                    full_name: fullName,
-                    position: p.position || "",
-                    team: p.team || "",
-                    fantasy_positions: p.fantasy_positions || []
-                };
-            })
-            .filter(p =>
-                p.full_name &&
-                p.fantasy_positions.length > 0 &&  
-                ["QB", "RB", "WR", "TE"].includes(p.fantasy_positions[0])
-            );
+  <script>
+      // Holds all players fetched from the backend
+      let allPlayers = [];
 
-        console.log("Loaded active fantasy players:", allPlayers.length);
-    });
+      // Chart.js instance so we can destroy/redraw when player changes
+      let chart = null;
 
+      // These store the full data for the selected player
+      // (we use them to filter by week with the sliders)
+      let fullWeeks = [];
+      let fullPoints = [];
 
-document.getElementById("playerSearch").addEventListener("input", () => {
-    const text = document.getElementById("playerSearch").value.toLowerCase();
-    const box = document.getElementById("suggestList");
-    box.innerHTML = "";
+      // Fetch all players once on page load so search is fast
+      fetch("/get-players")
+          .then(res => res.json())
+          .then(data => {
+              allPlayers = Object.keys(data)
+                  .map(id => {
+                      const p = data[id];
 
-    if (text.length < 1) {
-        box.style.display = "none";
-        return;
-    }
+                      // Build a name even if full_name is missing
+                      const fullName = p.full_name ||
+                          `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
 
-    const matches = allPlayers
-        .filter(p => p.full_name.toLowerCase().includes(text))
-        .slice(0, 7);
+                      return {
+                          player_id: id,
+                          full_name: fullName,
+                          position: p.position || "",
+                          team: p.team || "",
+                          fantasy_positions: p.fantasy_positions || []
+                      };
+                  })
+                  // Only keep players that actually show up in fantasy (QB/RB/WR/TE)
+                  .filter(p =>
+                      p.full_name &&
+                      p.fantasy_positions.length > 0 &&
+                      ["QB", "RB", "WR", "TE"].includes(p.fantasy_positions[0])
+                  );
 
-    matches.forEach(player => {
-        const div = document.createElement("div");
-        div.textContent = `${player.full_name} (${player.fantasy_positions[0]} - ${player.team || "FA"})`;
-        div.onclick = () => {
-            document.getElementById("playerSearch").value = player.full_name;
-            box.style.display = "none";
-            loadStats(player.player_id, player.full_name);
-        };
-        box.appendChild(div);
-    });
+              console.log("Loaded active fantasy players:", allPlayers.length);
+          })
+          .catch(err => {
+              console.error("Error loading players:", err);
+          });
 
-    box.style.display = matches.length > 0 ? "block" : "none";
-});
-async function loadStats(playerId, name) {
-    console.log("Fetching stats for:", playerId);
+      // Handle player search and show typeahead suggestions
+      document.getElementById("playerSearch").addEventListener("input", () => {
+          const text = document.getElementById("playerSearch").value.toLowerCase();
+          const box = document.getElementById("suggestList");
+          box.innerHTML = "";
 
-    const res = await fetch(`/get-player-stats-by-week?playerId=${playerId}`);
-    const stats = await res.json();
+          // If the search box is empty, hide suggestions
+          if (text.length < 1) {
+              box.style.display = "none";
+              return;
+          }
 
-    console.log("API STATS:", stats);
+          // Simple substring match on full name
+          const matches = allPlayers
+              .filter(p => p.full_name.toLowerCase().includes(text))
+              .slice(0, 7); // limit list so it doesn't get crazy
 
-    const weeks = Object.keys(stats)
-        .map(Number)
-        .filter(w => stats[w] !== null);
+          matches.forEach(player => {
+              const div = document.createElement("div");
+              div.textContent = `${player.full_name} (${player.fantasy_positions[0]} - ${player.team || "FA"})`;
+              div.onclick = () => {
+                  // Fill the search box with the chosen name
+                  document.getElementById("playerSearch").value = player.full_name;
+                  box.style.display = "none";
 
-const points = weeks.map(w =>
-    stats[w]?.stats?.pts_ppr ??
-    stats[w]?.stats?.pts_half_ppr ??
-    stats[w]?.stats?.pts_std ??
-    0
-);
-    const ctx = document.getElementById("playerGraph").getContext("2d");
+                  // Load stats and draw the graph for this player
+                  loadStats(player.player_id, player.full_name);
+              };
+              box.appendChild(div);
+          });
 
-    if (chart) chart.destroy();
+          box.style.display = matches.length > 0 ? "block" : "none";
+      });
 
-    chart = new Chart(ctx, {
-        type: "line",
-        data: {
-            labels: weeks,
-            datasets: [{
-                label: `${name} Weekly Fantasy Points`,
-                data: points,
-                borderColor: "blue",
-                borderWidth: 2,
-                fill: false,
-                tension: 0.2
-            }]
-        },
-        options: {
-            responsive: false,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                y: { beginAtZero: true }
-            }
-        }
-    });
-}
-</script>
+      // Update the chart whenever the week sliders move
+      function updateChartRange() {
+          // If we don't have a chart or no data yet, do nothing
+          if (!chart || fullWeeks.length === 0) return;
 
+          const startSlider = document.getElementById("weekStart");
+          const endSlider = document.getElementById("weekEnd");
+          const startLabel = document.getElementById("weekStartLabel");
+          const endLabel = document.getElementById("weekEndLabel");
+
+          let start = Number(startSlider.value);
+          let end = Number(endSlider.value);
+
+          // Make sure start is never greater than end
+          if (start > end) {
+              const temp = start;
+              start = end;
+              end = temp;
+              startSlider.value = start;
+              endSlider.value = end;
+          }
+
+          // Show selected weeks next to the sliders
+          startLabel.textContent = start;
+          endLabel.textContent = end;
+
+          // Build filtered arrays based on the slider range
+          const filteredWeeks = [];
+          const filteredPoints = [];
+
+          for (let i = 0; i < fullWeeks.length; i++) {
+              const w = fullWeeks[i];
+              if (w >= start && w <= end) {
+                  filteredWeeks.push(w);
+                  filteredPoints.push(fullPoints[i]);
+              }
+          }
+
+          // Update chart data and redraw
+          chart.data.labels = filteredWeeks;
+          chart.data.datasets[0].data = filteredPoints;
+          chart.update();
+      }
+
+      // Slider listeners (they just call the function above)
+      document.getElementById("weekStart").addEventListener("input", updateChartRange);
+      document.getElementById("weekEnd").addEventListener("input", updateChartRange);
+
+      // Fetch weekly stats for a specific player and build the chart
+      async function loadStats(playerId, name) {
+          console.log("Fetching stats for:", playerId);
+
+          try {
+              const res = await fetch(`/get-player-stats-by-week?playerId=${playerId}`);
+              const stats = await res.json();
+
+              console.log("API STATS:", stats);
+
+              // Convert the stats object into two arrays: weeks[] and points[]
+              const weeks = Object.keys(stats)
+                  .map(Number)
+                  .filter(w => stats[w] !== null)
+                  .sort((a, b) => a - b);
+
+              // If there are no weeks, we can't draw anything
+              if (weeks.length === 0) {
+                  console.warn("No weekly stats for this player.");
+                  fullWeeks = [];
+                  fullPoints = [];
+                  
+                  if (chart) {
+                      chart.destroy();
+                      chart = null;
+                  }
+
+                  // Reset slider labels so it's obvious nothing is selected
+                  document.getElementById("weekStartLabel").textContent = "";
+                  document.getElementById("weekEndLabel").textContent = "";
+                  return;
+              }
+
+              const points = weeks.map(w =>
+                  stats[w]?.stats?.pts_ppr ??
+                  stats[w]?.stats?.pts_half_ppr ??
+                  stats[w]?.stats?.pts_std ??
+                  0
+              );
+
+              // Save full arrays so the sliders can filter them
+              fullWeeks = weeks;
+              fullPoints = points;
+
+              // Configure sliders based on available weeks
+              const minWeek = weeks[0];
+              const maxWeek = weeks[weeks.length - 1];
+
+              const startSlider = document.getElementById("weekStart");
+              const endSlider = document.getElementById("weekEnd");
+              const startLabel = document.getElementById("weekStartLabel");
+              const endLabel = document.getElementById("weekEndLabel");
+
+              startSlider.min = minWeek;
+              startSlider.max = maxWeek;
+              endSlider.min = minWeek;
+              endSlider.max = maxWeek;
+
+              // Default to the full range when a player loads
+              startSlider.value = minWeek;
+              endSlider.value = maxWeek;
+              startLabel.textContent = minWeek;
+              endLabel.textContent = maxWeek;
+
+              const ctx = document.getElementById("playerGraph").getContext("2d");
+
+              // If a chart already exists, wipe it before drawing a new one
+              if (chart) chart.destroy();
+
+              chart = new Chart(ctx, {
+                  type: "line",
+                  data: {
+                      labels: fullWeeks,     // We'll still call updateChartRange so this gets trimmed
+                      datasets: [{
+                          label: `${name} Weekly Fantasy Points`,
+                          data: fullPoints,
+                          borderColor: "blue",
+                          borderWidth: 2,
+                          fill: false,
+                          tension: 0.2
+                      }]
+                  },
+                  options: {
+                      responsive: false, // using a fixed width/height on the canvas
+                      plugins: {
+                          legend: { display: false }
+                      },
+                      scales: {
+                          x: {
+                              title: {
+                                  display: true,
+                                  text: "Week"
+                              }
+                          },
+                          y: {
+                              beginAtZero: true,
+                              title: {
+                                  display: true,
+                                  text: "Fantasy Points"
+                              }
+                          }
+                      }
+                  }
+              });
+
+              // Make sure the chart matches the current slider settings
+              updateChartRange();
+          } catch (err) {
+              console.error("Error loading stats:", err);
+          }
+      }
+  </script>
 </body>
 </html>
