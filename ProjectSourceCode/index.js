@@ -349,8 +349,8 @@ app.get("/home.html", (req, res) => {
 // Save a trade
 app.post("/save-trade", requireAuth, async (req, res) => {
   const query = `
-    INSERT INTO trades (playerReceived, playerTraded, fairness, date, user_id)
-    VALUES ($1, $2, $3, $4, $5)
+    INSERT INTO trades (playerReceived, playerTraded, fairness, date)
+    VALUES ($1, $2, $3, $4)
     RETURNING *;
   `;
   
@@ -360,15 +360,11 @@ app.post("/save-trade", requireAuth, async (req, res) => {
       return res.status(401).json({ error: "User not authenticated" });
     }
 
-    console.log('Saving trade for user:', req.session.user.id);
-    console.log('Trade data:', req.body);
-
     const result = await db.one(query, [
       req.body.playerReceived,
       req.body.playerTraded,
       req.body.fairness,
-      req.body.date,
-      req.session.user.id
+      req.body.date
     ]);
     res.json({ success: true, trade: result });
   } catch (error) {
@@ -377,17 +373,17 @@ app.post("/save-trade", requireAuth, async (req, res) => {
   }
 });
 
-// Get all trades for current user
+// Get all trades
 app.get("/get-trades", requireAuth, async (req, res) => {
-  const query = "SELECT * FROM trades WHERE user_id = $1 ORDER BY id DESC";
+  const query = "SELECT * FROM trades ORDER BY id DESC";
 
   try {
-    // Validate that user session contains ID
+    // Validate that user session contains ID  
     if (!req.session.user || !req.session.user.id) {
       return res.status(401).json({ error: "User not authenticated" });
     }
 
-    const result = await db.any(query, [req.session.user.id]);
+    const result = await db.any(query);
     res.json(result);
   } catch (error) {
     console.error('Error getting trades:', error);
@@ -398,7 +394,7 @@ app.get("/get-trades", requireAuth, async (req, res) => {
 // Delete a trade (only user's own trades)
 app.delete("/delete-trade/:id", requireAuth, async (req, res) => {
   const tradeId = req.params.id;
-  const query = "DELETE FROM trades WHERE id = $1 AND user_id = $2";
+  const query = "DELETE FROM trades WHERE id = $1";
 
   try {
     // Validate that user session contains ID
@@ -406,10 +402,10 @@ app.delete("/delete-trade/:id", requireAuth, async (req, res) => {
       return res.status(401).json({ error: "User not authenticated" });
     }
 
-    const result = await db.result(query, [tradeId, req.session.user.id]);
+    const result = await db.result(query, [tradeId]);
     
     if (result.rowCount === 0) {
-      return res.status(404).json({ error: "Trade not found or not authorized to delete" });
+      return res.status(404).json({ error: "Trade not found" });
     }
     
     res.json({ success: true });
