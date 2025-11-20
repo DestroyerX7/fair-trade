@@ -349,7 +349,7 @@ app.get("/home.html", (req, res) => {
 // Save a trade
 app.post("/save-trade", requireAuth, async (req, res) => {
   const query = `
-    INSERT INTO trades (player_received, player_traded, fairness, date, user_id)
+    INSERT INTO trades (playerReceived, playerTraded, fairness, date, user_id)
     VALUES ($1, $2, $3, $4, $5)
     RETURNING *;
   `;
@@ -359,6 +359,9 @@ app.post("/save-trade", requireAuth, async (req, res) => {
     if (!req.session.user || !req.session.user.id) {
       return res.status(401).json({ error: "User not authenticated" });
     }
+
+    console.log('Saving trade for user:', req.session.user.id);
+    console.log('Trade data:', req.body);
 
     const result = await db.one(query, [
       req.body.playerReceived,

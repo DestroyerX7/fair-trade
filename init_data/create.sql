@@ -21,5 +21,7 @@ CREATE TABLE IF NOT EXISTS trades (
     playerReceived VARCHAR(64) NOT NULL,
     playerTraded VARCHAR(64) NOT NULL,
     fairness VARCHAR(64) NOT NULL,
-    date VARCHAR(64) NOT NULL
+    date VARCHAR(64) NOT NULL,
+    
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL
 );

@@ -177,7 +177,7 @@
           const row = document.createElement("tr");
 
           row.innerHTML = `
-          <td>${trade.playerRecieved}</td>
+          <td>${trade.playerReceived}</td>
           <td>${trade.playerTraded}</td>
           <td>${trade.fairness}</td>
           <td>${trade.date}</td>
@@ -402,12 +402,12 @@
         
         // Player Received
         const playerReceivedCell = document.createElement('td');
-        playerReceivedCell.textContent = trade.player_received;
+        playerReceivedCell.textContent = trade.playerReceived;
         row.appendChild(playerReceivedCell);
 
         // Player Traded
         const playerTradedCell = document.createElement('td');
-        playerTradedCell.textContent = trade.player_traded;
+        playerTradedCell.textContent = trade.playerTraded;
         row.appendChild(playerTradedCell);
 
         // Fairness
