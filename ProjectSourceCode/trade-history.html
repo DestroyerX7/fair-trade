@@ -177,7 +177,7 @@
           const row = document.createElement("tr");
 
           row.innerHTML = `
-          <td>${trade.playerRecieved}</td>
+          <td>${trade.playerReceived}</td>
           <td>${trade.playerTraded}</td>
           <td>${trade.fairness}</td>
           <td>${trade.date}</td>
@@ -516,6 +516,9 @@
 
           const trades = await response.json();
           
+          console.log('Received trades data:', trades);
+          console.log('First trade object:', trades[0]);
+          
           loadingMessage.style.display = 'none';
 
           if (!trades || trades.length === 0) {
@@ -539,16 +542,20 @@
       }
 
       function createTradeRow(trade, index) {
+        console.log('Creating row for trade:', trade);
+        console.log('playerreceived:', trade.playerreceived);
+        console.log('playertraded:', trade.playertraded);
+        
         const row = document.createElement('tr');
         
         // Player Received
         const playerReceivedCell = document.createElement('td');
-        playerReceivedCell.textContent = trade.player_received;
+        playerReceivedCell.textContent = trade.playerreceived;
         row.appendChild(playerReceivedCell);
 
         // Player Traded
         const playerTradedCell = document.createElement('td');
-        playerTradedCell.textContent = trade.player_traded;
+        playerTradedCell.textContent = trade.playertraded;
         row.appendChild(playerTradedCell);
 
         // Fairness
