@@ -208,8 +208,15 @@
   <div id="suggestList" class="suggestions"></div>
 
   <!-- Graph and slider controls are centered together -->
-  <div class="graph-container">
-      <canvas id="playerGraph" width="800" height="350"></canvas>
+  <div style="display:flex; justify-content:center; margin-top:30px; gap:40px;">
+
+    <div id="selectedPlayersPanel" 
+         style="width:200px; text-align:left; font-size:18px;">
+    </div>
+
+    <div class="graph-container">
+        <canvas id="playerGraph" width="800" height="350"></canvas>
+
 
       <!-- Week range sliders (controls which part of the season is shown) -->
       <div id="sliderControls" style="margin-top: 20px;">
@@ -229,6 +236,26 @@
   <script>
       // Holds all players fetched from the backend
       let allPlayers = [];
+      let selectedPlayers = []; 
+      const maxPlayers = 5;
+      const seasonWeeks = [...Array(18).keys()].map(x => x + 1);  
+      weekStart.min = 1;
+      weekStart.max = 18;
+      weekEnd.min = 1;
+      weekEnd.max = 18;
+
+      weekStart.value = 1;
+      weekEnd.value = 18;
+
+      weekStartLabel.textContent = 1;
+      weekEndLabel.textContent = 18;
+
+
+      const fixedColors = ["blue", "red", "green", "yellow", "black"];
+      function getNextColor() {
+        return fixedColors[selectedPlayers.length]; 
+      }
+
 
       // Chart.js instance so we can destroy/redraw when player changes
       let chart = null;
@@ -306,48 +333,26 @@
       });
 
       // Update the chart whenever the week sliders move
-      function updateChartRange() {
-          // If we don't have a chart or no data yet, do nothing
-          if (!chart || fullWeeks.length === 0) return;
+    function updateChartRange() {
+        if (!chart) return;
 
-          const startSlider = document.getElementById("weekStart");
-          const endSlider = document.getElementById("weekEnd");
-          const startLabel = document.getElementById("weekStartLabel");
-          const endLabel = document.getElementById("weekEndLabel");
+        const start = Number(weekStart.value);
+        const end = Number(weekEnd.value);
 
-          let start = Number(startSlider.value);
-          let end = Number(endSlider.value);
+        weekStartLabel.textContent = start;
+        weekEndLabel.textContent = end;
 
-          // Make sure start is never greater than end
-          if (start > end) {
-              const temp = start;
-              start = end;
-              end = temp;
-              startSlider.value = start;
-              endSlider.value = end;
-          }
+        chart.data.labels = seasonWeeks.filter(w => w >= start && w <= end);
 
-          // Show selected weeks next to the sliders
-          startLabel.textContent = start;
-          endLabel.textContent = end;
+        chart.data.datasets.forEach(ds => {
+            const player = selectedPlayers.find(p => p.id === ds.playerId);
+            ds.data = player.points.filter((_, i) =>
+                player.weeks[i] >= start && player.weeks[i] <= end
+            );
+        });
 
-          // Build filtered arrays based on the slider range
-          const filteredWeeks = [];
-          const filteredPoints = [];
-
-          for (let i = 0; i < fullWeeks.length; i++) {
-              const w = fullWeeks[i];
-              if (w >= start && w <= end) {
-                  filteredWeeks.push(w);
-                  filteredPoints.push(fullPoints[i]);
-              }
-          }
-
-          // Update chart data and redraw
-          chart.data.labels = filteredWeeks;
-          chart.data.datasets[0].data = filteredPoints;
-          chart.update();
-      }
+        chart.update();
+    }
 
       // Slider listeners (they just call the function above)
       document.getElementById("weekStart").addEventListener("input", updateChartRange);
@@ -392,6 +397,55 @@
                   stats[w]?.stats?.pts_std ??
                   0
               );
+            if (selectedPlayers.some(p => p.id === playerId)) {
+                console.log("Player already added.");
+                return;
+            }
+
+            if (selectedPlayers.length >= maxPlayers) {
+                alert("Maximum of 5 players can be displayed.");
+                return;
+            }
+
+            const color = getNextColor();
+
+            selectedPlayers.push({
+                id: playerId,
+                name: name,
+                color: color,
+                weeks: weeks,
+                points: points
+            });
+
+            addPlayerToList(playerId, name);
+
+            if (!chart) {
+                const ctx = document.getElementById("playerGraph").getContext("2d");
+                chart = new Chart(ctx, {
+                    type: "line",
+                    data: { labels: [], datasets: [] },
+                    options: {
+                        responsive: false,
+                        plugins: { legend: { display: false }},
+                        scales: {
+                            x: { title: { display: true, text: "Week" }},
+                            y: { beginAtZero: true, title: { display: true, text: "Fantasy Points" }}
+                        }
+                    }
+                });
+            }
+
+            chart.data.datasets.push({
+                label: name,
+                playerId: playerId,
+                data: points,
+                borderColor: color,
+                borderWidth: 3,
+                fill: false,
+                tension: 0.2
+            });
+
+            chart.update();
 
               // Save full arrays so the sliders can filter them
               fullWeeks = weeks;
@@ -417,46 +471,8 @@
               startLabel.textContent = minWeek;
               endLabel.textContent = maxWeek;
 
-              const ctx = document.getElementById("playerGraph").getContext("2d");
 
-              // If a chart already exists, wipe it before drawing a new one
-              if (chart) chart.destroy();
-
-              chart = new Chart(ctx, {
-                  type: "line",
-                  data: {
-                      labels: fullWeeks,     // We'll still call updateChartRange so this gets trimmed
-                      datasets: [{
-                          label: `${name} Weekly Fantasy Points`,
-                          data: fullPoints,
-                          borderColor: "blue",
-                          borderWidth: 2,
-                          fill: false,
-                          tension: 0.2
-                      }]
-                  },
-                  options: {
-                      responsive: false, // using a fixed width/height on the canvas
-                      plugins: {
-                          legend: { display: false }
-                      },
-                      scales: {
-                          x: {
-                              title: {
-                                  display: true,
-                                  text: "Week"
-                              }
-                          },
-                          y: {
-                              beginAtZero: true,
-                              title: {
-                                  display: true,
-                                  text: "Fantasy Points"
-                              }
-                          }
-                      }
-                  }
-              });
+              
 
               // Make sure the chart matches the current slider settings
               updateChartRange();
@@ -464,6 +480,37 @@
               console.error("Error loading stats:", err);
           }
       }
+    function addPlayerToList(playerId, playerName) {
+    const panel = document.getElementById("selectedPlayersPanel");
+
+    const div = document.createElement("div");
+    div.id = "player-" + playerId;
+    div.style.marginBottom = "8px";
+
+    div.innerHTML = `
+        ${playerName}
+        <span style="color:red; cursor:pointer; font-weight:bold;" 
+              onclick="removePlayer('${playerId}')"> [X] </span>
+    `;
+
+    panel.appendChild(div);
+    }   
+
+    function removePlayer(playerId) {
+        selectedPlayers = selectedPlayers.filter(p => p.id !== playerId);
+
+        const div = document.getElementById("player-" + playerId);
+        if (div) div.remove();
+
+        if (chart) {
+            chart.data.datasets = chart.data.datasets.filter(
+                ds => ds.playerId !== playerId
+            );
+            chart.update();
+        }
+    }
+
+
   </script>
 </body>
 </html>
