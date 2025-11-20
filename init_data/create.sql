@@ -18,10 +18,17 @@ CREATE TABLE IF NOT EXISTS players (
 CREATE TABLE IF NOT EXISTS trades (
     id SERIAL PRIMARY KEY,
 
-    player_received VARCHAR(64) NOT NULL,
-    player_traded VARCHAR(64) NOT NULL,
+    playerReceived VARCHAR(64) NOT NULL,
+    playerTraded VARCHAR(64) NOT NULL,
     fairness VARCHAR(64) NOT NULL,
     date VARCHAR(64) NOT NULL,
 
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS user_team_players (
+    id SERIAL PRIMARY KEY,
+
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    player_id VARCHAR(32) NOT NULL REFERENCES players(player_id) ON DELETE CASCADE
 );

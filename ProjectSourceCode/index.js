@@ -45,57 +45,44 @@ CREATE TABLE IF NOT EXISTS sleeper_players (
 `;
 
 async function populatePlayersTable() {
-  console.log("Fetching Sleeper players...");
-  const { data } = await axios.get("https://api.sleeper.app/v1/players/nfl", {
-    timeout: 30000,
-    maxContentLength: Infinity,
-    maxBodyLength: Infinity,
-  });
+  try {
+    console.log("Fetching Sleeper players");
+    const response = await axios.get("https://api.sleeper.app/v1/players/nfl");
+    const data = response.data;
 
-  // Flatten the Sleeper data into an array of rows
-  const rows = [];
-  for (const player_id in data) {
-    const p = data[player_id] || {};
-    rows.push({
-      player_id,
-      first_name: p.first_name || "",
-      last_name: p.last_name || "",
-      position: p.position || null,
-      team: p.team || null,
-      search_full_name: p.search_full_name || null,
-      search_last_name: p.search_last_name || null,
-    });
+    const insertQuery = `
+      INSERT INTO sleeper_players (
+        player_id, first_name, last_name, position, team, search_full_name, search_last_name
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      ON CONFLICT (player_id) DO UPDATE
+      SET first_name = EXCLUDED.first_name,
+          last_name = EXCLUDED.last_name,
+          position = EXCLUDED.position,
+          team = EXCLUDED.team,
+          search_full_name = EXCLUDED.search_full_name,
+          search_last_name = EXCLUDED.search_last_name;
+    `;
+
+    let count = 0;
+    for (const playerId in data) {
+      const p = data[playerId];
+      const values = [
+        playerId,
+        p.first_name || "",
+        p.last_name || "",
+        p.position || null,
+        p.team || null,
+        p.search_full_name || null,
+        p.search_last_name || null,
+      ];
+      await db.none(insertQuery, values);
+      count++;
+    }
+
+    console.log(`Sleeper players table populated with ${count} players.`);
+  } catch (error) {
+    console.error("Error populating players table:", error.message);
   }
-  if (!rows.length) return;
-
-  // 2) ColumnSet + bulk INSERT ... ON CONFLICT
-  const cs = new pgp.helpers.ColumnSet(
-    [
-      "player_id",
-      "first_name",
-      "last_name",
-      "position",
-      "team",
-      "search_full_name",
-      "search_last_name",
-    ],
-    { table: "sleeper_players" }
-  );
-
-  const insertSql =
-    pgp.helpers.insert(rows, cs) +
-    ` ON CONFLICT (player_id) DO UPDATE SET
-        first_name = EXCLUDED.first_name,
-        last_name  = EXCLUDED.last_name,
-        position   = EXCLUDED.position,
-        team       = EXCLUDED.team,
-        search_full_name = EXCLUDED.search_full_name,
-        search_last_name = EXCLUDED.search_last_name;`;
-
-  // 3) Single transaction (all-or-nothing)
-  await db.tx((t) => t.none(insertSql));
-
-  console.log(`Populated/updated ${rows.length} players.`);
 }
 
 // test your database
@@ -362,14 +349,19 @@ app.get("/home.html", (req, res) => {
 });
 
 // Save a trade
-app.post("/save-trade", async (req, res) => {
+app.post("/save-trade", requireAuth, async (req, res) => {
   const query = `
-    INSERT INTO trades (player_received, player_traded, fairness, date)
+    INSERT INTO trades (playerReceived, playerTraded, fairness, date)
     VALUES ($1, $2, $3, $4)
     RETURNING *;
   `;
 
   try {
+    // Validate that user session contains ID
+    if (!req.session.user || !req.session.user.id) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
+
     const result = await db.one(query, [
       req.body.playerReceived,
       req.body.playerTraded,
@@ -384,10 +376,15 @@ app.post("/save-trade", async (req, res) => {
 });
 
 // Get all trades
-app.get("/get-trades", async (req, res) => {
+app.get("/get-trades", requireAuth, async (req, res) => {
   const query = "SELECT * FROM trades ORDER BY id DESC";
 
   try {
+    // Validate that user session contains ID
+    if (!req.session.user || !req.session.user.id) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
+
     const result = await db.any(query);
     res.json(result);
   } catch (error) {
@@ -396,22 +393,28 @@ app.get("/get-trades", async (req, res) => {
   }
 });
 
-// Delete a trade
-app.delete("/delete-trade/:id", async (req, res) => {
+// Delete a trade (only user's own trades)
+app.delete("/delete-trade/:id", requireAuth, async (req, res) => {
   const tradeId = req.params.id;
   const query = "DELETE FROM trades WHERE id = $1";
 
   try {
-    await db.none(query, [tradeId]);
+    // Validate that user session contains ID
+    if (!req.session.user || !req.session.user.id) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
+
+    const result = await db.result(query, [tradeId]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Trade not found" });
+    }
+
     res.json({ success: true });
   } catch (error) {
     console.error("Error deleting trade:", error);
     res.status(500).json({ error: "Failed to delete trade" });
   }
-});
-
-app.get("/get-user-profile", (req, res) => {
-  console.log(req.session.user.id);
 });
 
 app.listen(port, () => {
