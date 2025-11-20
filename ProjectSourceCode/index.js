@@ -417,6 +417,29 @@ app.delete("/delete-trade/:id", requireAuth, async (req, res) => {
   }
 });
 
+app.get("/get-user-profile", async (req, res) => {
+  try {
+    if (!req.session.user || !req.session.user.id) {
+      res.redirect("/login");
+    }
+
+    const playersQuery = `
+      SELECT p.player_id, p.first_name, p.last_name, p.position, p.team
+      FROM user_team_players utp
+      JOIN players p ON utp.player_id = p.player_id
+      WHERE utp.user_id = $1;
+    `;
+    const players = await db.any(playersQuery, [req.session.user.id]);
+
+    const userQuery = `SELECT * from users WHERE id = $1;`;
+    const user = await db.one(userQuery, [req.session.user.id]);
+
+    res.json({ user, players });
+  } catch (error) {
+    res.status(400).json({ error: "Failed to get user team players" });
+  }
+});
+
 app.listen(port, () => {
   console.log(`Listening on port ${port}...`);
 });

@@ -205,6 +205,14 @@
         line-height: 1.6;
       }
 
+      .player-img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%; /* Make the image circular */
+        object-fit: cover; /* Keeps image nice inside cropped area */
+        border: 2px solid #444;
+      }
+
       /* Responsive Design */
       @media (max-width: 768px) {
         .navbar {
@@ -264,7 +272,7 @@
     </nav>
 
     <div class="container">
-      <h1>User Profile</h1>
+      <h1 id="user-welcome-text">User Profile</h1>
 
       <div class="card">
         <h3>Your Team Roster</h3>
@@ -342,8 +350,131 @@
     </div>
 
     <script>
-      function getUserProfile() {
-        fetch("/get-user-profile");
+      const userWelcomeText = document.getElementById("user-welcome-text");
+      const rosterGrid = document.querySelector(".roster-grid");
+      const ratingValue = document.querySelector(".rating-value");
+
+      async function getUserProfile() {
+        const response = await fetch("/get-user-profile");
+        const data = await response.json();
+        console.log(data);
+
+        userWelcomeText.innerText = "Welcome " + data.user.username;
+
+        rosterGrid.innerHTML = "";
+
+        // QB
+        data.players.push({
+          first_name: "Josh",
+          last_name: "Allen",
+          position: "QB",
+          player_id: 4984,
+        });
+
+        // RB
+        data.players.push({
+          first_name: "Russell",
+          last_name: "Wilson",
+          position: "QB",
+          player_id: 1234,
+        });
+
+        data.players.push({
+          first_name: "Derrick",
+          last_name: "Henry",
+          position: "RB",
+          player_id: 3198,
+        });
+
+        // WR
+        data.players.push({
+          first_name: "Davante",
+          last_name: "Adams",
+          position: "WR",
+          player_id: 2133,
+        });
+
+        for (const player of data.players) {
+          await updatePlayerAverage(player);
+        }
+
+        // Insert each player's card
+        data.players.forEach((player) => {
+          const card = document.createElement("div");
+          card.className = "player-card";
+          card.innerHTML = `
+          <div>
+            <img
+              class="player-img"
+              src="https://sleepercdn.com/content/nfl/players/${player.player_id}.jpg"
+              alt="Player Image"
+            />
+            <div class="player-name">${player.first_name} ${player.last_name}</div>
+            <span class="position-tag">${player.position}</span>
+          </div>
+          <div class="player-points">${player.avg_points}</div>
+        `;
+          rosterGrid.appendChild(card);
+        });
+
+        setTeamRating(data.players);
+      }
+
+      function setTeamRating(players) {
+        if (!players || players.length === 0) {
+          ratingValue.innerText = "0%";
+          return;
+        }
+
+        // Total average points
+        const totalAvgPoints = players.reduce(
+          (sum, p) => sum + (p.avg_points || 0),
+          0
+        );
+
+        // Example benchmark for 100% rating
+        const lineupSize = players.length; // or set to your league's # of starters
+        const maxAvgPointsPerPlayer = 25; // tweak if needed
+        const maxTeamScore = lineupSize * maxAvgPointsPerPlayer;
+
+        // Clamp between 0–100
+        const rating = Math.min(
+          100,
+          Math.round((totalAvgPoints / maxTeamScore) * 100)
+        );
+
+        ratingValue.innerText = rating + "%";
+      }
+
+      async function updatePlayerAverage(player) {
+        const playerId = player.player_id;
+
+        try {
+          const res = await fetch(
+            `https://api.sleeper.app/stats/nfl/player/${playerId}?season=2025&season_type=regular&grouping=week`
+          );
+          const stats = await res.json();
+
+          let totalPoints = 0;
+          let numWeeks = 0;
+
+          for (const weekKey in stats) {
+            const weekData = stats[weekKey];
+            if (!weekData || !weekData.stats) continue;
+
+            const points = weekData.stats.pts_ppr;
+            if (typeof points === "number") {
+              totalPoints += points;
+              numWeeks++;
+            }
+          }
+
+          player.avg_points =
+            numWeeks > 0 ? Number((totalPoints / numWeeks).toFixed(2)) : 0;
+        } catch (err) {
+          console.error("Error fetching stats for", playerId, err);
+          player.avg_points = 0;
+        }
       }
 
       getUserProfile();
