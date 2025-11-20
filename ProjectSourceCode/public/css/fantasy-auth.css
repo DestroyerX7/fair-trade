@@ -1,183 +1,201 @@
 /* Fantasy Trade Evaluator - Team Consistent Styling */
 
 /* Match team's color scheme and approach */
-:root {
-  --primary-blue: #007bff;
-  --background-gray: #f2f2f2;
-  --text-dark: #333;
-  --white: #ffffff;
-  --border-gray: #ccc;
-}
 
-/* Body - match home.html styling */
-body {
-  font-family: Arial, sans-serif;
-  background-color: var(--background-gray);
-  margin: 0;
-  padding: 0;
-  min-height: 100vh;
-}
 
-/* Container */
-.container {
-  max-width: 500px;
-  margin: 80px auto;
-  padding: 20px;
-}
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
 
-/* Login/Register Card - simplified to match team style */
-.card {
-  background-color: var(--white);
-  border: 2px solid var(--border-gray);
-  border-radius: 8px;
-  padding: 40px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  min-height: 400px;
-}
+        h1 {
+            margin: 20px 0;
+        }
 
-.card-title {
-  color: var(--text-dark);
-  font-size: 28px;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 40px;
-}
+        table.header {
+            width: 100%;
+            margin-top: 10px;
+        }
+        table.player-boxes {
+            border-collapse: separate;
+            border-spacing: 40px;
+            margin-top: 60px;
+        }
 
-/* Form Styling - match team's input style */
-.form-control {
-  width: 100%;
-  padding: 15px;
-  border: 1px solid var(--border-gray);
-  border-radius: 5px;
-  font-size: 16px;
-  margin-bottom: 20px;
-  box-sizing: border-box;
-}
+        td.box {
+            width: 250px;
+            height: 120px;
+            border: 2px solid black;
+            background-color: white;
+            vertical-align: middle;
+        }
 
-.form-control:focus {
-  outline: none;
-  border-color: var(--primary-blue);
-}
+        input[type="text"] {
+            width: 80%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
 
-.form-control.is-invalid {
-  border-color: #dc3545;
-}
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #007bff;
+        }
 
-.form-control.is-valid {
-  border-color: #28a745;
-}
+        .profile-button {
+            margin-right: 20px;
+            padding: 8px 14px;
+            font-size: 14px;
+        }
+        .suggestions {
+            margin: 5px auto 0 auto;
+            width: 80%;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: left;
+            font-size: 14px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
 
-.form-label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: bold;
-  color: var(--text-dark);
-  font-size: 16px;
-}
+        .suggestions div {
+            padding: 5px 8px;
+            cursor: pointer;
+        }
 
-/* Button Styling - match team's blue theme */
-.btn-primary, .btn-success {
-  background-color: var(--primary-blue);
-  color: white;
-  border: none;
-  padding: 15px 20px;
-  border-radius: 5px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 20px;
-}
+        .suggestions div:hover {
+            background-color: #eee;
+        }
+        .trade-button {
+            margin-top: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        :root {
+      --primary-blue: #007bff;
+    }
 
-.btn-primary:hover, .btn-success:hover {
-  background-color: #0056b3;
-}
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+    }
 
-.btn-success {
-  background-color: #28a745;
-}
+    .navbar {
+      background: var(--primary-blue);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: white;
+      font-size: 1.25rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
 
-.btn-success:hover {
-  background-color: #1e7e34;
-}
+    .nav-brand svg {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      align-items: center;
+    }
+    
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+    
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      text-decoration: none;
+    }
 
-/* Navigation - match team's blue nav style */
-.navbar {
-  background-color: var(--primary-blue);
-  padding: 12px;
-  text-align: center;
-}
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.3);
+      text-decoration: underline;
+    }
+    
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: 17rem;
+    }
 
-.navbar-brand, .nav-link {
-  color: white !important;
-  text-decoration: none;
-  margin: 0 20px;
-  font-weight: bold;
-}
+    .logout-btn svg {
+      width: 18px;
+      height: 18px;
+    }
 
-.nav-link:hover {
-  text-decoration: underline;
-}
+    /* Demo content */
+    .demo-content {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: white;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+    }
 
-/* Alert Styling - simple and clean */
-.alert {
-  padding: 12px;
-  margin-bottom: 20px;
-  border-radius: 5px;
-  font-weight: bold;
-}
+    .demo-content h1 {
+      color: #333;
+      margin-bottom: 1rem;
+    }
 
-.alert-danger {
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
-}
+    .demo-content p {
+      color: #333;
+      line-height: 1.6;
+    }
 
-.alert-success {
-  background-color: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
-}
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 1rem;
+      }
 
-/* Footer - simple and minimal */
-footer {
-  background-color: var(--text-dark);
-  color: white;
-  text-align: center;
-  padding: 20px 0;
-  margin-top: 50px;
-}
+      .nav-container {
+        flex-direction: column;
+        gap: 1rem;
+      }
 
-/* Links */
-a {
-  color: var(--primary-blue);
-  text-decoration: none;
-}
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
 
-a:hover {
-  text-decoration: underline;
-}
-
-/* Error messages */
-.text-danger {
-  color: #dc3545;
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .container {
-    margin: 20px auto;
-    padding: 15px;
-  }
-  
-  .card {
-    padding: 20px;
-  }
-  
-  .card-title {
-    font-size: 20px;
-  }
-}
+      .nav-brand {
+        font-size: 1.1rem;
+      }
+    }
