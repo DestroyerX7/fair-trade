@@ -59,9 +59,9 @@ async function populatePlayersTable() {
     rows.push({
       player_id,
       first_name: p.first_name || "",
-      last_name:  p.last_name  || "",
-      position:   p.position   || null,
-      team:       p.team       || null,
+      last_name: p.last_name || "",
+      position: p.position || null,
+      team: p.team || null,
       search_full_name: p.search_full_name || null,
       search_last_name: p.search_last_name || null,
     });
@@ -93,12 +93,10 @@ async function populatePlayersTable() {
         search_last_name = EXCLUDED.search_last_name;`;
 
   // 3) Single transaction (all-or-nothing)
-  await db.tx(t => t.none(insertSql));
+  await db.tx((t) => t.none(insertSql));
 
   console.log(`Populated/updated ${rows.length} players.`);
 }
-
-
 
 // test your database
 db.connect()
