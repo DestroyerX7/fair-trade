@@ -141,6 +141,71 @@
             width: 18px;
             height: 18px;
         }
+        #selectedPlayersPanel {
+            width: 250px;
+            background: white;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            min-height: 200px;
+        }
+
+        #selectedPlayersPanel h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 18px;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 10px;
+        }
+
+        .player-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid;
+            transition: all 0.2s ease;
+        }
+
+        .player-item:hover {
+            background: #e9ecef;
+            transform: translateX(2px);
+        }
+
+        .player-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: background 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-style: italic;
+            line-height: 1.6;
+        }
 
         /* Responsive tweaks for smaller screens */
         @media (max-width: 768px) {
@@ -167,6 +232,9 @@
             }
 
             .suggestions {
+                width: 80%;
+            }
+            input[type="text"] { 
                 width: 80%;
             }
         }
@@ -211,7 +279,7 @@
   <div style="display:flex; justify-content:center; margin-top:30px; gap:40px;">
 
     <div id="selectedPlayersPanel" 
-         style="width:200px; text-align:left; font-size:18px;">
+        <h3>Selected Players</h3>
     </div>
 
     <div class="graph-container">
@@ -219,19 +287,15 @@
 
 
       <!-- Week range sliders (controls which part of the season is shown) -->
-      <div id="sliderControls" style="margin-top: 20px;">
-          <label>
-              Start Week:
-              <input type="range" id="weekStart">
-              <span id="weekStartLabel"></span>
-          </label>
-          <label style="margin-left: 16px;">
-              End Week:
-              <input type="range" id="weekEnd">
-              <span id="weekEndLabel"></span>
-          </label>
-      </div>
-  </div>
+      <div id="sliderControls" style="margin-top: 20px; display: grid; grid-template-columns: 100px 300px 40px; gap: 15px 15px; max-width: 500px; margin-left: auto; margin-right: auto; align-items: center;">
+        <label for="weekStart" style="font-weight: 600; text-align: left;">Start Week:</label>
+        <input type="range" id="weekStart" min="1" max="18" value="1" style="width: 100%;">
+        <span id="weekStartLabel" style="font-weight: bold; text-align: center; margin-left: 10px;">1</span>
+        
+        <label for="weekEnd" style="font-weight: 600; text-align: left;">End Week:</label>
+        <input type="range" id="weekEnd" min="1" max="18" value="18" style="width: 100%;">
+        <span id="weekEndLabel" style="font-weight: bold;  text-align: center; margin-left: 10px;">18</span>
+    </div>
 
   <script>
       // Holds all players fetched from the backend
@@ -480,21 +544,46 @@
               console.error("Error loading stats:", err);
           }
       }
+    // function addPlayerToList(playerId, playerName) {
+    // const panel = document.getElementById("selectedPlayersPanel");
+
+    // const div = document.createElement("div");
+    // div.id = "player-" + playerId;
+    // div.style.marginBottom = "8px";
+
+    // div.innerHTML = `
+    //     ${playerName}
+    //     <span style="color:red; cursor:pointer; font-weight:bold;" 
+    //           onclick="removePlayer('${playerId}')"> [X] </span>
+    // `;
+
+    // panel.appendChild(div);
+    // }   
+
+
     function addPlayerToList(playerId, playerName) {
-    const panel = document.getElementById("selectedPlayersPanel");
+        const panel = document.getElementById("selectedPlayersPanel");
+        
+        const player = selectedPlayers.find(p => p.id === playerId);
+        
+        const div = document.createElement("div");
+        div.classList.add("player-item");
+        div.id = "player-" + playerId;
+        div.style.borderLeftColor = player.color;
 
-    const div = document.createElement("div");
-    div.id = "player-" + playerId;
-    div.style.marginBottom = "8px";
+        const nameSpan = document.createElement("span");
+        nameSpan.classList.add("player-name");
+        nameSpan.textContent = playerName;
 
-    div.innerHTML = `
-        ${playerName}
-        <span style="color:red; cursor:pointer; font-weight:bold;" 
-              onclick="removePlayer('${playerId}')"> [X] </span>
-    `;
+        const removeBtn = document.createElement("button");
+        removeBtn.classList.add("remove-btn");
+        removeBtn.textContent = "Remove";
+        removeBtn.onclick = () => removePlayer(playerId);
 
-    panel.appendChild(div);
-    }   
+        div.appendChild(nameSpan);
+        div.appendChild(removeBtn);
+        panel.appendChild(div);
+    }
 
     function removePlayer(playerId) {
         selectedPlayers = selectedPlayers.filter(p => p.id !== playerId);
@@ -508,6 +597,11 @@
             );
             chart.update();
         }
+
+        const panel = document.getElementById("selectedPlayersPanel");
+    if (selectedPlayers.length === 0) {
+        panel.innerHTML = '<h3>Selected Players</h3><div class="empty-state">No players selected<br>Search and click to add</div>';
+    }
     }
 
 
