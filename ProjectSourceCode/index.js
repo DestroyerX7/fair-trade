@@ -367,8 +367,7 @@ app.post("/save-trade", requireAuth, async (req, res) => {
       req.body.playerTraded,
       req.body.fairness,
       req.body.date,
-      req.session.user.id
-
+      req.session.user.id,
     ]);
     res.json({ success: true, trade: result });
   } catch (error) {
@@ -439,6 +438,97 @@ app.get("/get-user-profile", async (req, res) => {
     res.json({ user, players });
   } catch (error) {
     res.status(400).json({ error: "Failed to get user team players" });
+  }
+});
+
+app.post("/add-profile-player", async (req, res) => {
+  try {
+    if (!req.session.user || !req.session.user.id) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const { player_id, first_name, last_name, position, team } = req.body;
+
+    if (!player_id) {
+      return res.status(400).json({ error: "Player ID is required" });
+    }
+
+    // Check if player exists in players table, if not, insert it
+    const playerExistsQuery = `SELECT * FROM players WHERE player_id = $1;`;
+    const existingPlayer = await db.oneOrNone(playerExistsQuery, [player_id]);
+
+    if (!existingPlayer) {
+      const insertPlayerQuery = `
+        INSERT INTO players (player_id, first_name, last_name, position, team)
+        VALUES ($1, $2, $3, $4, $5);
+      `;
+      await db.none(insertPlayerQuery, [
+        player_id,
+        first_name,
+        last_name,
+        position,
+        team,
+      ]);
+    }
+
+    // Check if player is already on user's team
+    const teamPlayerExistsQuery = `
+      SELECT * FROM user_team_players 
+      WHERE user_id = $1 AND player_id = $2;
+    `;
+    const teamPlayer = await db.oneOrNone(teamPlayerExistsQuery, [
+      req.session.user.id,
+      player_id,
+    ]);
+
+    if (teamPlayer) {
+      return res.status(400).json({ error: "Player already on your roster" });
+    }
+
+    // Add player to user's team
+    const addPlayerQuery = `
+      INSERT INTO user_team_players (user_id, player_id)
+      VALUES ($1, $2);
+    `;
+    await db.none(addPlayerQuery, [req.session.user.id, player_id]);
+
+    res.json({ success: true, message: "Player added successfully" });
+  } catch (error) {
+    console.error("Error adding player:", error);
+    res.status(500).json({ error: "Failed to add player" });
+  }
+});
+
+app.post("/delete-profile-player", async (req, res) => {
+  try {
+    if (!req.session.user || !req.session.user.id) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const { player_id } = req.body;
+
+    if (!player_id) {
+      return res.status(400).json({ error: "Player ID is required" });
+    }
+
+    // Delete player from user's team
+    const deleteQuery = `
+      DELETE FROM user_team_players 
+      WHERE user_id = $1 AND player_id = $2;
+    `;
+    const result = await db.result(deleteQuery, [
+      req.session.user.id,
+      player_id,
+    ]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Player not found on your roster" });
+    }
+
+    res.json({ success: true, message: "Player removed successfully" });
+  } catch (error) {
+    console.error("Error deleting player:", error);
+    res.status(500).json({ error: "Failed to delete player" });
   }
 });
 
