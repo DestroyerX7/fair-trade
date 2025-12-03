@@ -1,4 +1,4 @@
-<!-- use http://localhost:3000/home.html to check home page after starting up docker-->
+<!-- use http://localhost:3000/home.html to check home page after starting up docker
 <!DOCTYPE html>
 <html>
 <head>
@@ -79,6 +79,390 @@
             padding: 15px 40px;
             font-size: 16px;
             cursor: pointer;
+        }
+        :root {
+      --primary-blue: #007bff;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+    }
+
+    .navbar {
+      background: var(--primary-blue);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: white;
+      font-size: 1.25rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .nav-brand svg {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      align-items: center;
+    }
+    
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+    
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      text-decoration: none;
+    }
+
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.3);
+      text-decoration: underline;
+    }
+    
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: 17rem;
+    }
+
+    .logout-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Demo content */
+    .demo-content {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: white;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .demo-content h1 {
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .demo-content p {
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 1rem;
+      }
+
+      .nav-container {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .nav-brand {
+        font-size: 1.1rem;
+      }
+    }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+          <a href="/home" class="nav-brand">
+            <img src="https://cdn-icons-png.freepik.com/512/8407/8407702.png" alt="Logo" style="width: 32px; height: 32px; filter: brightness(0) invert(1);">
+            Fantasy Trade Analyzer
+          </a>
+          <ul class="nav-links">
+            <li><a href="/home" class="active">Home</a></li>
+            <li><a href="/tradecomparison">Trade Comparison</a></li>
+            <li><a href="/trade-history">Trade History</a></li>
+            <li><a href="/graph">Graph</a></li>
+            <li><a href="/UserProfile">Profile</a></li>
+            <li>
+              <a href="/logout" class="logout-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                Logout
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+<table class="header">
+<tr>
+    <td align="center">
+        <h1>Fair Trade</h1>
+    </td>
+    
+</tr>
+</table>
+
+<table class="player-boxes" align="center">
+<tr>
+    <td class="box">
+        <label><b>Player Search</b></label><br><br>
+        <input type="text" id="firstPlayerBox" placeholder="Type a player's name">
+        <div id="firstSuggestions" class="suggestions"></div>
+    </td>
+    <td class="box">
+        <label><b>Player Search</b></label><br><br>
+        <input type="text" id="secondPlayerBox" placeholder="Type another player's name">
+        <div id="secondSuggestions" class="suggestions"></div>
+    </td>
+</tr>
+</table>
+
+<p>
+    <p>
+        <button class="trade-button" id="analyzeBtn">Analyze Trade</button>
+    </p>
+    
+</p>
+<script>
+    let allPlayersList = [];
+let chartInstances = { firstPlayerChart: null, secondPlayerChart: null };
+
+// Add these to store selected player IDs
+let selectedPlayer1Id = null;
+let selectedPlayer2Id = null;
+
+fetch("/get-players")
+    .then(reply => reply.json())
+    .then(info => {
+        allPlayersList = Object.values(info);
+        console.log("Got all players:", allPlayersList.length);
+    })
+    .catch(error => console.log("Could not get players:", error));
+
+function SearchFunction(inputId, listId, chartId) {
+    const textBox = document.getElementById(inputId);
+    const suggestionList = document.getElementById(listId);
+
+    textBox.addEventListener("input", () => {
+        const typedText = textBox.value.toLowerCase();
+        suggestionList.innerHTML = "";
+
+        if (typedText.length === 0) return;
+
+        const foundPlayers = allPlayersList
+            .filter(player => player && player.full_name && player.full_name.toLowerCase().includes(typedText))
+            .slice(0, 5);
+
+        foundPlayers.forEach(player => {
+            const choice = document.createElement("div");
+            choice.textContent = `${player.full_name} (${player.position || ""} - ${player.team || "FA"})`;
+            choice.onclick = () => {
+                console.log("Selected player:", player);
+                textBox.value = player.full_name;
+                suggestionList.innerHTML = "";
+                
+                // Store the player ID based on which input box this is
+                if (inputId === "firstPlayerBox") {
+                    selectedPlayer1Id = player.player_id || player.id;
+                } else {
+                    selectedPlayer2Id = player.player_id || player.id;
+                }
+                
+                showPlayerStats(player.player_id, player.full_name, chartId);
+            };
+            suggestionList.appendChild(choice);
+        });
+    });
+}
+
+   
+
+    SearchFunction("firstPlayerBox", "firstSuggestions", "firstPlayerChart");
+    SearchFunction("secondPlayerBox", "secondSuggestions", "secondPlayerChart");
+
+    const analyzeBtn = document.getElementById("analyzeBtn");
+
+analyzeBtn.addEventListener("click", () => {
+    const player1 = document.getElementById("firstPlayerBox").value.trim();
+    const player2 = document.getElementById("secondPlayerBox").value.trim();
+
+    if (!player1 || !player2) {
+        alert("Please select both players before analyzing the trade.");
+        return;
+    }
+
+    if (!selectedPlayer1Id || !selectedPlayer2Id) {
+        alert("Please select players from the dropdown list.");
+        return;
+    }
+
+    // Redirect to tradecomparison.html with player IDs instead of names
+    const url = `tradecomparison.html?player1=${selectedPlayer1Id}&player2=${selectedPlayer2Id}`;
+    console.log("Navigating to:", url);
+    window.location.href = url;
+});
+
+
+</script>
+
+</body>
+
+
+
+<!-- use http://localhost:3000/home.html to check home page after starting up docker-->
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Fair Trade Home</title>
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            margin: 20px 0;
+        }
+
+        table.header {
+            width: 100%;
+            margin-top: 10px;
+        }
+        table.player-boxes {
+            border-collapse: separate;
+            border-spacing: 40px;
+            margin-top: 60px;
+        }
+
+        td.box {
+            width: 250px;
+            height: 120px;
+            border: none;
+            background-color: white;
+            vertical-align: middle;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        td.box label {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1.1em;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .profile-button {
+            margin-right: 20px;
+            padding: 8px 14px;
+            font-size: 14px;
+        }
+        .suggestions {
+            margin: 5px auto 0 auto;
+            width: 80%;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+            max-height: 100px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .suggestions div {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .suggestions div:last-child {
+            border-bottom: none;
+        }
+
+        .suggestions div:hover {
+            background-color: #f0f8ff;
+        }
+        .trade-button {
+            margin-top: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        .trade-button:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 123, 255, 0.4);
+        }
+
+        .trade-button:active {
+            transform: translateY(0);
         }
         :root {
       --primary-blue: #007bff;
