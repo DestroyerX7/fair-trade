@@ -427,6 +427,24 @@
               console.error("Error loading players:", err);
           });
 
+          // Initialize empty chart on page load
+const ctx = document.getElementById("playerGraph").getContext("2d");
+chart = new Chart(ctx, {
+    type: "line",
+    data: { 
+        labels: seasonWeeks, 
+        datasets: [] 
+    },
+    options: {
+        responsive: false,
+        plugins: { legend: { display: true }},
+        scales: {
+            x: { title: { display: true, text: "Week" }},
+            y: { beginAtZero: true, max: 40, title: { display: true, text: "Fantasy Points" }}
+        }
+    }
+});
+
       // Handle player search and show typeahead suggestions (NEW LOGIC)
       playerSearch.addEventListener("input", (e) => {
           const searchTerm = e.target.value.toLowerCase().trim();
