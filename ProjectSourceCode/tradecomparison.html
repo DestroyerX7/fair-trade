@@ -576,40 +576,46 @@ document.getElementById('saveTradeBtn').addEventListener('click', () => {
 
 <!DOCTYPE html>
 <html>
-<head>
+  <head>
     <title>Trade Comparison</title>
+    <link
+      rel="icon"
+      href="https://cdn-icons-png.freepik.com/512/8407/8407702.png"
+      type="image/png"
+    />
+
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f2f2f2;
-            text-align: center;
-            margin: 0;
-            padding: 0;
-        }
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f2f2f2;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+      }
 
-        h1 {
-            margin: 20px 0;
-        }
+      h1 {
+        margin: 20px 0;
+      }
 
-        table.header {
-            width: 100%;
-            margin-top: 10px;
-        }
+      table.header {
+        width: 100%;
+        margin-top: 10px;
+      }
 
-        .back-button {
-            margin-left: 20px;
-            padding: 8px 14px;
-            font-size: 14px;
-            cursor: pointer;
-        }
+      .back-button {
+        margin-left: 20px;
+        padding: 8px 14px;
+        font-size: 14px;
+        cursor: pointer;
+      }
 
-        .comparison-container {
-            display: flex;
-            justify-content: center;
-            gap: 50px;
-            margin-top: 40px;
-            padding: 0 20px;
-        }
+      .comparison-container {
+        display: flex;
+        justify-content: center;
+        gap: 50px;
+        margin-top: 40px;
+        padding: 0 20px;
+      }
 
         .player-card {
             width: 350px;
@@ -620,753 +626,803 @@ document.getElementById('saveTradeBtn').addEventListener('click', () => {
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
 
-        .player-card h2 {
-            margin: 0 0 25px 0;
-            padding-bottom: 15px;
-            border-bottom: 3px solid #007bff;
-            color: #333;
-        }
+      .player-card h2 {
+        margin: 0 0 25px 0;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #007bff;
+        color: #333;
+      }
 
-        .stat-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 15px;
-            margin-bottom: 10px;
-            background-color: #f8f9fa;
-            border-radius: 5px;
-        }
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+      }
 
-        .stat-label {
-            font-weight: bold;
-            color: #666;
-        }
+      .stat-label {
+        font-weight: bold;
+        color: #666;
+      }
 
-        .stat-value {
-            font-weight: bold;
-            color: #333;
-        }
+      .stat-value {
+        font-weight: bold;
+        color: #333;
+      }
 
         .stat-bars-container {
             max-width: 700px;
             margin: 50px auto;
             background-color: white;
-
+            border: 2px solid black;
             border-radius: 10px;
             padding: 30px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
 
-        .stat-bars-container h3 {
-            margin-top: 0;
-            margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 3px solid #007bff;
+      .stat-bars-container h3 {
+        margin-top: 0;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #007bff;
+      }
+
+      .bar-row {
+        margin-bottom: 30px;
+      }
+
+      .bar-row-label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 10px;
+        text-align: left;
+        color: #333;
+      }
+
+      .bars {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 15px;
+      }
+
+      .bar-container {
+        position: relative;
+        height: 30px;
+        background: #eee;
+        border-radius: 10px;
+        overflow: visible;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+      }
+
+      .bar {
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.5s ease;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        color: white;
+        font-weight: bold;
+        font-size: 13px;
+        max-width: 90%;
+      }
+
+      .bar-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .bar-value {
+        position: absolute;
+        right: 10px;
+        color: #333;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .bar.blue {
+        background-color: #2b6eff;
+      }
+
+      .bar.green {
+        background-color: #2aa84f;
+      }
+
+      .bar-values {
+        display: none;
+      }
+
+      .summary {
+        margin: 30px auto;
+        max-width: 700px;
+        background-color: #f9fafb;
+        border-radius: 12px;
+        padding: 20px;
+        font-size: 1rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .fairness-container {
+        text-align: center;
+        margin: 40px auto 50px;
+      }
+
+      .fairness-circle {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        background: white;
+        border: 6px solid;
+      }
+
+      .fairness-circle.very-fair {
+        border-color: #28a745;
+      }
+
+      .fairness-circle.fair {
+        border-color: #17a2b8;
+      }
+
+      .fairness-circle.not-very-fair {
+        border-color: #ffc107;
+      }
+
+      .fairness-circle.not-fair {
+        border-color: #dc3545;
+      }
+
+      .fairness-percentage {
+        font-size: 48px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .fairness-label {
+        font-size: 16px;
+        font-weight: bold;
+        margin-top: 5px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .fairness-circle.very-fair .fairness-label {
+        color: #28a745;
+      }
+
+      .fairness-circle.fair .fairness-label {
+        color: #17a2b8;
+      }
+
+      .fairness-circle.not-very-fair .fairness-label {
+        color: #ffc107;
+      }
+
+      .fairness-circle.not-fair .fairness-label {
+        color: #dc3545;
+      }
+
+      .trade-suggestion {
+        font-size: 18px;
+        color: #555;
+        margin-top: 15px;
+        line-height: 1.6;
+      }
+
+      .trade-suggestion b {
+        color: #333;
+      }
+
+      .save-button {
+        padding: 12px 40px;
+        font-size: 16px;
+        font-weight: bold;
+        color: white;
+        background-color: #28a745;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        margin: 30px 0;
+      }
+
+      .save-button:hover {
+        background-color: #218838;
+      }
+
+      @media (max-width: 768px) {
+        .comparison-container {
+          flex-direction: column;
+          align-items: center;
+          gap: 30px;
         }
+      }
 
-        .bar-row {
-            margin-bottom: 30px;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        .bar-row-label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 10px;
-            text-align: left;
-            color: #333;
-        }
+      :root {
+        --primary-blue: #007bff;
+      }
 
-        .bars {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            margin-bottom: 15px;
-        }
+      body {
+        font-family: Arial, sans-serif;
+        background: #f2f2f2;
+      }
 
-        .bar-container {
-            position: relative;
-            height: 30px;
-            background: #eee;
-            border-radius: 10px;
-            overflow: visible;
-            margin-bottom: 5px;
-            display: flex;
-            align-items: center;
-        }
-
-        .bar {
-            height: 100%;
-            border-radius: 10px;
-            transition: width 0.5s ease;
-            display: flex;
-            align-items: center;
-            padding: 0 10px;
-            color: white;
-            font-weight: bold;
-            font-size: 13px;
-            max-width: 90%;
-        }
-
-        .bar-name {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .bar-value {
-            position: absolute;
-            right: 10px;
-            color: #333;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .bar.blue {
-            background-color: #2b6eff;
-        }
-
-        .bar.green {
-            background-color: #2aa84f;
-        }
-
-        .bar-values {
-            display: none;
-        }
-
-        .summary {
-            margin: 30px auto;
-            max-width: 700px;
-            background-color: #f9fafb;
-            border-radius: 12px;
-            padding: 20px;
-            font-size: 1rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .fairness-container {
-            text-align: center;
-            margin: 40px auto 50px;
-        }
-
-        .fairness-circle {
-            width: 180px;
-            height: 180px;
-            border-radius: 50%;
-            margin: 0 auto 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            background: white;
-            border: 6px solid;
-        }
-
-        .fairness-circle.very-fair {
-            border-color: #28a745;
-        }
-
-        .fairness-circle.fair {
-            border-color: #17a2b8;
-        }
-
-        .fairness-circle.not-very-fair {
-            border-color: #ffc107;
-        }
-
-        .fairness-circle.not-fair {
-            border-color: #dc3545;
-        }
-
-        .fairness-percentage {
-            font-size: 48px;
-            font-weight: bold;
-            color: #333;
-        }
-
-        .fairness-label {
-            font-size: 16px;
-            font-weight: bold;
-            margin-top: 5px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .fairness-circle.very-fair .fairness-label {
-            color: #28a745;
-        }
-
-        .fairness-circle.fair .fairness-label {
-            color: #17a2b8;
-        }
-
-        .fairness-circle.not-very-fair .fairness-label {
-            color: #ffc107;
-        }
-
-        .fairness-circle.not-fair .fairness-label {
-            color: #dc3545;
-        }
-
-        .trade-suggestion {
-            font-size: 18px;
-            color: #555;
-            margin-top: 15px;
-            line-height: 1.6;
-        }
-
-        .trade-suggestion b {
-            color: #333;
-        }
-
-        .save-button {
-            padding: 12px 40px;
-            font-size: 16px;
-            font-weight: bold;
-            color: white;
-            background-color: #28a745;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            margin: 30px 0;
-        }
-
-        .save-button:hover {
-            background-color: #218838;
-        }
-
-        @media (max-width: 768px) {
-            .comparison-container {
-                flex-direction: column;
-                align-items: center;
-                gap: 30px;
-            }
-        }
-
-        * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --primary-blue: #007bff;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f2f2;
-    }
-
-    .navbar {
-      background: var(--primary-blue);
-      padding: 1rem 2rem;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-    
-    .nav-container {
-      max-width: 1400px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .nav-brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: white;
-      font-size: 1.25rem;
-      font-weight: bold;
-      text-decoration: none;
-    }
-
-    .nav-brand svg {
-      width: 32px;
-      height: 32px;
-    }
-    
-    .nav-links {
-      display: flex;
-      list-style: none;
-      gap: 0.5rem;
-      margin: 0;
-      padding: 0;
-      align-items: center;
-    }
-    
-    .nav-links a {
-      color: white;
-      text-decoration: none;
-      padding: 0.625rem 1.25rem;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-      font-size: 0.95rem;
-      font-weight: bold;
-    }
-    
-    .nav-links a:hover {
-      background: rgba(255, 255, 255, 0.2);
-      text-decoration: none;
-    }
-
-    .nav-links a.active {
-      background: rgba(255, 255, 255, 0.3);
-      text-decoration: underline;
-    }
-    
-    .logout-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-left: 17rem;
-    }
-
-    .logout-btn svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    /* Demo content */
-    .demo-content {
-      max-width: 1400px;
-      margin: 2rem auto;
-      padding: 2rem;
-      background: white;
-      border: 2px solid #ccc;
-      border-radius: 8px;
-    }
-
-    .demo-content h1 {
-      color: #333;
-      margin-bottom: 1rem;
-    }
-
-    .demo-content p {
-      color: #333;
-      line-height: 1.6;
-    }
-
-    /* Responsive Design */
-    @media (max-width: 768px) {
       .navbar {
-        padding: 1rem;
+        background: var(--primary-blue);
+        padding: 1rem 2rem;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
       }
 
       .nav-container {
-        flex-direction: column;
-        gap: 1rem;
-      }
-
-      .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
       }
 
       .nav-brand {
-        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: white;
+        font-size: 1.25rem;
+        font-weight: bold;
+        text-decoration: none;
       }
-    }
-    </style>
-</head>
 
-<body>
-  <nav class="navbar">
-    <div class="nav-container">
-      <a href="/home" class="nav-brand">
-          <img src="https://cdn-icons-png.freepik.com/512/8407/8407702.png" alt="Logo" style="width: 32px; height: 32px; filter: brightness(0) invert(1);">
-        Fantasy Trade Analyzer
-      </a>
-      <ul class="nav-links">
-        <li><a href="/home">Home</a></li>
-        <li><a href="/tradecomparison" class="active">Trade Comparison</a></li>
-        <li><a href="/trade-history">Trade History</a></li>
-        <li><a href="/graph">Graph</a></li>
-        <li><a href="/UserProfile">Profile</a></li>
-        <li>
-          <a href="/logout" class="logout-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-            Logout
-          </a>
-        </li>
-      </ul>
-    </div>
-  </nav>
-  <table class="header" style="width: 100%;">
-    <tr>
-        <td align="left" style="width: 33.33%;">
-            <button class="back-button" onclick="window.location.href='home.html'">← Back</button>
+      .nav-brand svg {
+        width: 32px;
+        height: 32px;
+      }
+
+      .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+        font-weight: bold;
+      }
+
+      .nav-links a:hover {
+        background: rgba(255, 255, 255, 0.2);
+        text-decoration: none;
+      }
+
+      .nav-links a.active {
+        background: rgba(255, 255, 255, 0.3);
+        text-decoration: underline;
+      }
+
+      .logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-left: 17rem;
+      }
+
+      .logout-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      /* Demo content */
+      .demo-content {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: white;
+        border: 2px solid #ccc;
+        border-radius: 8px;
+      }
+
+      .demo-content h1 {
+        color: #333;
+        margin-bottom: 1rem;
+      }
+
+      .demo-content p {
+        color: #333;
+        line-height: 1.6;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .navbar {
+          padding: 1rem;
+        }
+
+        .nav-container {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .nav-links {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+
+        .nav-brand {
+          font-size: 1.1rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="/home" class="nav-brand">
+          <img
+            src="https://cdn-icons-png.freepik.com/512/8407/8407702.png"
+            alt="Logo"
+            style="width: 32px; height: 32px; filter: brightness(0) invert(1)"
+          />
+          Fantasy Trade Analyzer
+        </a>
+        <ul class="nav-links">
+          <li><a href="/home">Home</a></li>
+          <li>
+            <a href="/tradecomparison" class="active">Trade Comparison</a>
+          </li>
+          <li><a href="/trade-history">Trade History</a></li>
+          <li><a href="/graph">Graph</a></li>
+          <li><a href="/UserProfile">Profile</a></li>
+          <li>
+            <a href="/logout" class="logout-btn">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              Logout
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <table class="header" style="width: 100%">
+      <tr>
+        <td align="left" style="width: 33.33%">
+          <button
+            class="back-button"
+            onclick="window.location.href='home.html'"
+          >
+            ← Back
+          </button>
         </td>
-        <td align="center" style="width: 33.33%;">
-            <h1>Trade Comparison</h1>
+        <td align="center" style="width: 33.33%">
+          <h1>Trade Comparison</h1>
         </td>
-        <td style="width: 33.33%;"></td>
-    </tr>
+        <td style="width: 33.33%"></td>
+      </tr>
     </table>
 
-<div class="fairness-container">
-    <div class="fairness-circle" id="fairnessCircle">
+    <div class="fairness-container">
+      <div class="fairness-circle" id="fairnessCircle">
         <div class="fairness-percentage" id="fairnessPercentage">--%</div>
         <div class="fairness-label" id="fairnessLabel">Calculating...</div>
-    </div>
-    <div class="trade-suggestion" id="tradeSuggestion">
+      </div>
+      <div class="trade-suggestion" id="tradeSuggestion">
         Analyzing trade fairness...
+      </div>
     </div>
-</div>
 
-<div class="comparison-container">
-    <div class="player-card">
+    <div class="comparison-container">
+      <div class="player-card">
         <h2 id="player1Name">Player 1</h2>
         <div class="stat-row">
-            <span class="stat-label">Position:</span>
-            <span class="stat-value" id="player1Position">-</span>
+          <span class="stat-label">Position:</span>
+          <span class="stat-value" id="player1Position">-</span>
         </div>
         <div class="stat-row">
-            <span class="stat-label">Average Points:</span>
-            <span class="stat-value" id="player1Average">-</span>
+          <span class="stat-label">Average Points:</span>
+          <span class="stat-value" id="player1Average">-</span>
         </div>
-    </div>
+      </div>
 
-    <div class="player-card">
+      <div class="player-card">
         <h2 id="player2Name">Player 2</h2>
         <div class="stat-row">
-            <span class="stat-label">Position:</span>
-            <span class="stat-value" id="player2Position">-</span>
+          <span class="stat-label">Position:</span>
+          <span class="stat-value" id="player2Position">-</span>
         </div>
         <div class="stat-row">
-            <span class="stat-label">Average Points:</span>
-            <span class="stat-value" id="player2Average">-</span>
+          <span class="stat-label">Average Points:</span>
+          <span class="stat-value" id="player2Average">-</span>
         </div>
+      </div>
     </div>
-</div>
 
-<div class="stat-bars-container">
-  <h3>Statistical Comparison</h3>
-  
-  <div class="bar-row">
-      <span class="bar-row-label">Average Points</span>
-      <div class="bars">
+    <div class="stat-bars-container">
+      <h3>Statistical Comparison</h3>
+
+      <div class="bar-row">
+        <span class="bar-row-label">Average Points</span>
+        <div class="bars">
           <div class="bar-container">
-              <div class="bar blue" id="player1-average-bar">
-                  <span class="bar-name" id="player1-average-name">Player 1</span>
-                  <span class="bar-value" id="player1-average-val">0</span>
-              </div>
+            <div class="bar blue" id="player1-average-bar">
+              <span class="bar-name" id="player1-average-name">Player 1</span>
+              <span class="bar-value" id="player1-average-val">0</span>
+            </div>
           </div>
           <div class="bar-container">
-              <div class="bar green" id="player2-average-bar">
-                  <span class="bar-name" id="player2-average-name">Player 2</span>
-                  <span class="bar-value" id="player2-average-val">0</span>
-              </div>
+            <div class="bar green" id="player2-average-bar">
+              <span class="bar-name" id="player2-average-name">Player 2</span>
+              <span class="bar-value" id="player2-average-val">0</span>
+            </div>
           </div>
+        </div>
       </div>
-  </div>
 
-  <div class="bar-row">
-      <span class="bar-row-label">Projected Points</span>
-      <div class="bars">
+      <div class="bar-row">
+        <span class="bar-row-label">Projected Points</span>
+        <div class="bars">
           <div class="bar-container">
-              <div class="bar blue" id="player1-projected-bar">
-                  <span class="bar-name" id="player1-projected-name">Player 1</span>
-                  <span class="bar-value" id="player1-projected-val">0</span>
-              </div>
+            <div class="bar blue" id="player1-projected-bar">
+              <span class="bar-name" id="player1-projected-name">Player 1</span>
+              <span class="bar-value" id="player1-projected-val">0</span>
+            </div>
           </div>
           <div class="bar-container">
-              <div class="bar green" id="player2-projected-bar">
-                  <span class="bar-name" id="player2-projected-name">Player 2</span>
-                  <span class="bar-value" id="player2-projected-val">0</span>
-              </div>
+            <div class="bar green" id="player2-projected-bar">
+              <span class="bar-name" id="player2-projected-name">Player 2</span>
+              <span class="bar-value" id="player2-projected-val">0</span>
+            </div>
           </div>
+        </div>
       </div>
-  </div>
 
-  <div class="bar-row">
-      <span class="bar-row-label">Consistency (Lower is Better)</span>
-      <div class="bars">
+      <div class="bar-row">
+        <span class="bar-row-label">Consistency (Lower is Better)</span>
+        <div class="bars">
           <div class="bar-container">
-              <div class="bar blue" id="player1-consistency-bar">
-                  <span class="bar-name" id="player1-consistency-name">Player 1</span>
-                  <span class="bar-value" id="player1-consistency-val">0</span>
-              </div>
+            <div class="bar blue" id="player1-consistency-bar">
+              <span class="bar-name" id="player1-consistency-name"
+                >Player 1</span
+              >
+              <span class="bar-value" id="player1-consistency-val">0</span>
+            </div>
           </div>
           <div class="bar-container">
-              <div class="bar green" id="player2-consistency-bar">
-                  <span class="bar-name" id="player2-consistency-name">Player 2</span>
-                  <span class="bar-value" id="player2-consistency-val">0</span>
-              </div>
+            <div class="bar green" id="player2-consistency-bar">
+              <span class="bar-name" id="player2-consistency-name"
+                >Player 2</span
+              >
+              <span class="bar-value" id="player2-consistency-val">0</span>
+            </div>
           </div>
+        </div>
       </div>
-  </div>
-</div>
+    </div>
 
-<div style="text-align: center;">
-  <button id="saveTradeBtn" class="save-button">
-    Save Trade
-  </button>
-</div>
+    <div style="text-align: center">
+      <button id="saveTradeBtn" class="save-button">Save Trade</button>
+    </div>
 
-<script>
-var allPlayersList = [];
+    <script>
+      var allPlayersList = [];
 
-// Fetch all players
-fetch("/get-players")
-    .then(reply => reply.json())
-    .then(info => {
-        allPlayersList = Object.values(info);
-        console.log("Got all players:", allPlayersList.length);
-        loadPlayerData();
-    })
-    .catch(error => {
-        console.log("Could not get players:", error);
-        // For demo purposes, use mock data
-        useMockData();
-    });
+      // Fetch all players
+      fetch("/get-players")
+        .then((reply) => reply.json())
+        .then((info) => {
+          allPlayersList = Object.values(info);
+          console.log("Got all players:", allPlayersList.length);
+          loadPlayerData();
+        })
+        .catch((error) => {
+          console.log("Could not get players:", error);
+          // For demo purposes, use mock data
+          useMockData();
+        });
 
-function getPlayerStatsSummary(data) {
-    const weeklyPoints = Object.values(data)
-        .filter(week => week && week.stats?.pts_ppr)
-        .map(week => week.stats.pts_ppr);
+      function getPlayerStatsSummary(data) {
+        const weeklyPoints = Object.values(data)
+          .filter((week) => week && week.stats?.pts_ppr)
+          .map((week) => week.stats.pts_ppr);
 
-    if (weeklyPoints.length === 0) {
-        return { average: 0, consistency: 0, projected: 0 };
-    }
+        if (weeklyPoints.length === 0) {
+          return { average: 0, consistency: 0, projected: 0 };
+        }
 
-    // Calculate average points
-    const avg = weeklyPoints.reduce((a, b) => a + b, 0) / weeklyPoints.length;
+        // Calculate average points
+        const avg =
+          weeklyPoints.reduce((a, b) => a + b, 0) / weeklyPoints.length;
 
-    // Calculate standard deviation (consistency)
-    const variance = weeklyPoints.reduce((acc, val) => acc + Math.pow(val - avg, 2), 0) / weeklyPoints.length;
-    const stdDev = Math.sqrt(variance);
+        // Calculate standard deviation (consistency)
+        const variance =
+          weeklyPoints.reduce((acc, val) => acc + Math.pow(val - avg, 2), 0) /
+          weeklyPoints.length;
+        const stdDev = Math.sqrt(variance);
 
-    // Calculate projected points (weighted average favoring recent games)
-    let projected = avg;
-    if (weeklyPoints.length >= 3) {
-        // Take last 3 games and weight them more heavily
-        const recentGames = weeklyPoints.slice(-3);
-        const recentAvg = recentGames.reduce((a, b) => a + b, 0) / recentGames.length;
-        // 60% recent performance, 40% season average
-        projected = (recentAvg * 0.6) + (avg * 0.4);
-    }
-
-    return {
-        average: avg.toFixed(2),
-        consistency: stdDev.toFixed(2),
-        projected: projected.toFixed(2),
-    };
-}
-
-async function loadPlayerStats(playerData) {
-    try {
-        const response = await fetch(`/get-player-stats-by-week?playerId=${playerData.player_id}`);
-        const stats = await response.json();
-
-        const { average, consistency, projected } = getPlayerStatsSummary(stats);
+        // Calculate projected points (weighted average favoring recent games)
+        let projected = avg;
+        if (weeklyPoints.length >= 3) {
+          // Take last 3 games and weight them more heavily
+          const recentGames = weeklyPoints.slice(-3);
+          const recentAvg =
+            recentGames.reduce((a, b) => a + b, 0) / recentGames.length;
+          // 60% recent performance, 40% season average
+          projected = recentAvg * 0.6 + avg * 0.4;
+        }
 
         return {
+          average: avg.toFixed(2),
+          consistency: stdDev.toFixed(2),
+          projected: projected.toFixed(2),
+        };
+      }
+
+      async function loadPlayerStats(playerData) {
+        try {
+          const response = await fetch(
+            `/get-player-stats-by-week?playerId=${playerData.player_id}`
+          );
+          const stats = await response.json();
+
+          const { average, consistency, projected } =
+            getPlayerStatsSummary(stats);
+
+          return {
             full_name: playerData.full_name,
-            position: playerData.position || 'N/A',
+            position: playerData.position || "N/A",
             average: parseFloat(average),
             projected: parseFloat(projected),
-            consistency: parseFloat(consistency)
-        };
-    } catch (err) {
-        console.error("Could not fetch stats for", playerData.full_name, err);
-        // Fallback: use season average as projection if available
-        const avgPoints = parseFloat(playerData.points) || 0;
-        return {
+            consistency: parseFloat(consistency),
+          };
+        } catch (err) {
+          console.error("Could not fetch stats for", playerData.full_name, err);
+          // Fallback: use season average as projection if available
+          const avgPoints = parseFloat(playerData.points) || 0;
+          return {
             full_name: playerData.full_name,
-            position: playerData.position || 'N/A',
+            position: playerData.position || "N/A",
             average: avgPoints,
             projected: avgPoints, // Use average as fallback projection
-            consistency: 0
-        };
-    }
-}
+            consistency: 0,
+          };
+        }
+      }
 
-async function loadPlayerData() {
-    const params = new URLSearchParams(window.location.search);
-    const player1Id = params.get('player1');
-    const player2Id = params.get('player2');
+      async function loadPlayerData() {
+        const params = new URLSearchParams(window.location.search);
+        const player1Id = params.get("player1");
+        const player2Id = params.get("player2");
 
-    console.log('URL search params:', window.location.search);
-    console.log('Loading players by ID:', player1Id, player2Id);
-    console.log('Total players in list:', allPlayersList.length);
+        console.log("URL search params:", window.location.search);
+        console.log("Loading players by ID:", player1Id, player2Id);
+        console.log("Total players in list:", allPlayersList.length);
 
-    if (player1Id && player2Id) {
-        // Try searching by player_id first, then fall back to id
-        const player1Data = allPlayersList.find(p => 
-            p && (
-                (p.player_id && p.player_id.toString() === player1Id) ||
-                (p.id && p.id.toString() === player1Id)
-            )
-        );
-        
-        const player2Data = allPlayersList.find(p => 
-            p && (
-                (p.player_id && p.player_id.toString() === player2Id) ||
-                (p.id && p.id.toString() === player2Id)
-            )
-        );
+        if (player1Id && player2Id) {
+          // Try searching by player_id first, then fall back to id
+          const player1Data = allPlayersList.find(
+            (p) =>
+              p &&
+              ((p.player_id && p.player_id.toString() === player1Id) ||
+                (p.id && p.id.toString() === player1Id))
+          );
 
-        console.log('Found player 1:', player1Data);
-        console.log('Found player 2:', player2Data);
+          const player2Data = allPlayersList.find(
+            (p) =>
+              p &&
+              ((p.player_id && p.player_id.toString() === player2Id) ||
+                (p.id && p.id.toString() === player2Id))
+          );
 
-        if (player1Data && player2Data) {
+          console.log("Found player 1:", player1Data);
+          console.log("Found player 2:", player2Data);
+
+          if (player1Data && player2Data) {
             const player1Stats = await loadPlayerStats(player1Data);
             const player2Stats = await loadPlayerStats(player2Data);
 
-            updatePlayerCard(player1Stats, '1');
-            updatePlayerCard(player2Stats, '2');
+            updatePlayerCard(player1Stats, "1");
+            updatePlayerCard(player2Stats, "2");
             updateComparisonBars(player1Stats, player2Stats);
             updateTradeSummary(player1Stats, player2Stats);
-        } else {
-            console.error('Could not find one or both players');
-            if (!player1Data) console.error('Player 1 not found with ID:', player1Id);
-            if (!player2Data) console.error('Player 2 not found with ID:', player2Id);
+          } else {
+            console.error("Could not find one or both players");
+            if (!player1Data)
+              console.error("Player 1 not found with ID:", player1Id);
+            if (!player2Data)
+              console.error("Player 2 not found with ID:", player2Id);
+          }
         }
-    }
-}
+      }
 
-function updatePlayerCard(playerStats, playerNum) {
-    document.getElementById(`player${playerNum}Name`).textContent = playerStats.full_name;
-    document.getElementById(`player${playerNum}Position`).textContent = playerStats.position;
-    document.getElementById(`player${playerNum}Average`).textContent = playerStats.average.toFixed(1);
-}
+      function updatePlayerCard(playerStats, playerNum) {
+        document.getElementById(`player${playerNum}Name`).textContent =
+          playerStats.full_name;
+        document.getElementById(`player${playerNum}Position`).textContent =
+          playerStats.position;
+        document.getElementById(`player${playerNum}Average`).textContent =
+          playerStats.average.toFixed(1);
+      }
 
-function updateComparisonBars(p1Stats, p2Stats) {
-    const categories = ['average', 'projected', 'consistency'];
+      function updateComparisonBars(p1Stats, p2Stats) {
+        const categories = ["average", "projected", "consistency"];
 
-    categories.forEach(cat => {
-        const p1Val = p1Stats[cat] || 0;
-        const p2Val = p2Stats[cat] || 0;
-        const maxVal = Math.max(p1Val, p2Val, 1);
+        categories.forEach((cat) => {
+          const p1Val = p1Stats[cat] || 0;
+          const p2Val = p2Stats[cat] || 0;
+          const maxVal = Math.max(p1Val, p2Val, 1);
 
-        // Update values
-        document.getElementById(`player1-${cat}-val`).textContent = p1Val.toFixed(1);
-        document.getElementById(`player2-${cat}-val`).textContent = p2Val.toFixed(1);
+          // Update values
+          document.getElementById(`player1-${cat}-val`).textContent =
+            p1Val.toFixed(1);
+          document.getElementById(`player2-${cat}-val`).textContent =
+            p2Val.toFixed(1);
 
-        // Update bar widths - scale to 90% of container max
-        const p1Width = (p1Val / maxVal) * 90;
-        const p2Width = (p2Val / maxVal) * 90;
-        
-        document.getElementById(`player1-${cat}-bar`).style.width = `${p1Width}%`;
-        document.getElementById(`player2-${cat}-bar`).style.width = `${p2Width}%`;
-        
-        // Update player names in bars
-        document.getElementById(`player1-${cat}-name`).textContent = p1Stats.full_name;
-        document.getElementById(`player2-${cat}-name`).textContent = p2Stats.full_name;
-    });
-}
+          // Update bar widths - scale to 90% of container max
+          const p1Width = (p1Val / maxVal) * 90;
+          const p2Width = (p2Val / maxVal) * 90;
 
-function updateTradeSummary(p1Stats, p2Stats) {
-    const diff = Math.abs(p1Stats.average - p2Stats.average);
-    const lowerAvg = Math.min(p1Stats.average, p2Stats.average);
-    const higherAvg = Math.max(p1Stats.average, p2Stats.average);
-    
-    // Calculate fairness percentage (100% = perfectly fair, lower = less fair)
-    let fairnessPercentage = 100;
-    if (higherAvg > 0) {
-        fairnessPercentage = Math.round((lowerAvg / higherAvg) * 100);
-    }
-    
-    // Update circle
-    const circle = document.getElementById('fairnessCircle');
-    const percentageEl = document.getElementById('fairnessPercentage');
-    const labelEl = document.getElementById('fairnessLabel');
-    
-    percentageEl.textContent = fairnessPercentage + '%';
-    
-    // Remove all classes
-    circle.classList.remove('very-fair', 'fair', 'not-very-fair', 'not-fair');
-    
-    // Add appropriate class and label
-    if (fairnessPercentage >= 90) {
-        circle.classList.add('very-fair');
-        labelEl.textContent = 'Very Fair';
-    } else if (fairnessPercentage >= 75) {
-        circle.classList.add('fair');
-        labelEl.textContent = 'Fair';
-    } else if (fairnessPercentage >= 50) {
-        circle.classList.add('not-very-fair');
-        labelEl.textContent = 'Not Very Fair';
-    } else {
-        circle.classList.add('not-fair');
-        labelEl.textContent = 'Not Fair';
-    }
-    
-    // Update suggestion text
-    const suggestion = document.getElementById('tradeSuggestion');
-    const favoredPlayer = p1Stats.average > p2Stats.average ? p1Stats.full_name : p2Stats.full_name;
-    
-    if (diff < 0.5) {
-        suggestion.innerHTML = `This trade is essentially even with minimal difference between players.`;
-    } else {
-        suggestion.innerHTML = `This trade favors <b>${favoredPlayer}</b> with an advantage of ${diff.toFixed(1)} pts/game.`;
-    }
-}
+          document.getElementById(
+            `player1-${cat}-bar`
+          ).style.width = `${p1Width}%`;
+          document.getElementById(
+            `player2-${cat}-bar`
+          ).style.width = `${p2Width}%`;
 
-function useMockData() {
-    const player1Stats = { 
-        full_name: "Patrick Mahomes", 
-        position: "QB",
-        average: 24.5, 
-        projected: 26.0, 
-        consistency: 4.2 
-    };
-    const player2Stats = { 
-        full_name: "Josh Allen", 
-        position: "QB",
-        average: 26.8, 
-        projected: 25.5, 
-        consistency: 5.8 
-    };
-
-    updatePlayerCard(player1Stats, '1');
-    updatePlayerCard(player2Stats, '2');
-    updateComparisonBars(player1Stats, player2Stats);
-    updateTradeSummary(player1Stats, player2Stats);
-}
-
-document.getElementById('saveTradeBtn').addEventListener('click', async () => {
-    const player1 = document.getElementById('player1Name').textContent;
-    const player2 = document.getElementById('player2Name').textContent;
-    const fairness = document.getElementById('fairnessPercentage').textContent;
-    
-    const trade = {
-        playerReceived: player1,
-        playerTraded: player2,
-        fairness: fairness,
-        date: new Date().toLocaleDateString('en-US')
-    };
-
-    try {
-        const response = await fetch('/save-trade', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(trade)
+          // Update player names in bars
+          document.getElementById(`player1-${cat}-name`).textContent =
+            p1Stats.full_name;
+          document.getElementById(`player2-${cat}-name`).textContent =
+            p2Stats.full_name;
         });
+      }
 
-        if (response.ok) {
-            alert(`Trade saved successfully: ${player1} ↔ ${player2}`);
-            window.location.href = 'trade-history.html';
-        } else {
-            throw new Error('Failed to save trade');
+      function updateTradeSummary(p1Stats, p2Stats) {
+        const diff = Math.abs(p1Stats.average - p2Stats.average);
+        const lowerAvg = Math.min(p1Stats.average, p2Stats.average);
+        const higherAvg = Math.max(p1Stats.average, p2Stats.average);
+
+        // Calculate fairness percentage (100% = perfectly fair, lower = less fair)
+        let fairnessPercentage = 100;
+        if (higherAvg > 0) {
+          fairnessPercentage = Math.round((lowerAvg / higherAvg) * 100);
         }
-    } catch (error) {
-        console.error('Error saving trade:', error);
-        alert('Failed to save trade. Please try again.');
-    }
-});
-</script>
 
-</body>
+        // Update circle
+        const circle = document.getElementById("fairnessCircle");
+        const percentageEl = document.getElementById("fairnessPercentage");
+        const labelEl = document.getElementById("fairnessLabel");
+
+        percentageEl.textContent = fairnessPercentage + "%";
+
+        // Remove all classes
+        circle.classList.remove(
+          "very-fair",
+          "fair",
+          "not-very-fair",
+          "not-fair"
+        );
+
+        // Add appropriate class and label
+        if (fairnessPercentage >= 90) {
+          circle.classList.add("very-fair");
+          labelEl.textContent = "Very Fair";
+        } else if (fairnessPercentage >= 75) {
+          circle.classList.add("fair");
+          labelEl.textContent = "Fair";
+        } else if (fairnessPercentage >= 50) {
+          circle.classList.add("not-very-fair");
+          labelEl.textContent = "Not Very Fair";
+        } else {
+          circle.classList.add("not-fair");
+          labelEl.textContent = "Not Fair";
+        }
+
+        // Update suggestion text
+        const suggestion = document.getElementById("tradeSuggestion");
+        const favoredPlayer =
+          p1Stats.average > p2Stats.average
+            ? p1Stats.full_name
+            : p2Stats.full_name;
+
+        if (diff < 0.5) {
+          suggestion.innerHTML = `This trade is essentially even with minimal difference between players.`;
+        } else {
+          suggestion.innerHTML = `This trade favors <b>${favoredPlayer}</b> with an advantage of ${diff.toFixed(
+            1
+          )} pts/game.`;
+        }
+      }
+
+      function useMockData() {
+        const player1Stats = {
+          full_name: "Patrick Mahomes",
+          position: "QB",
+          average: 24.5,
+          projected: 26.0,
+          consistency: 4.2,
+        };
+        const player2Stats = {
+          full_name: "Josh Allen",
+          position: "QB",
+          average: 26.8,
+          projected: 25.5,
+          consistency: 5.8,
+        };
+
+        updatePlayerCard(player1Stats, "1");
+        updatePlayerCard(player2Stats, "2");
+        updateComparisonBars(player1Stats, player2Stats);
+        updateTradeSummary(player1Stats, player2Stats);
+      }
+
+      document
+        .getElementById("saveTradeBtn")
+        .addEventListener("click", async () => {
+          const player1 = document.getElementById("player1Name").textContent;
+          const player2 = document.getElementById("player2Name").textContent;
+          const fairness =
+            document.getElementById("fairnessPercentage").textContent;
+
+          const trade = {
+            playerReceived: player1,
+            playerTraded: player2,
+            fairness: fairness,
+            date: new Date().toLocaleDateString("en-US"),
+          };
+
+          try {
+            const response = await fetch("/save-trade", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(trade),
+            });
+
+            if (response.ok) {
+              alert(`Trade saved successfully: ${player1} ↔ ${player2}`);
+              window.location.href = "trade-history.html";
+            } else {
+              throw new Error("Failed to save trade");
+            }
+          } catch (error) {
+            console.error("Error saving trade:", error);
+            alert("Failed to save trade. Please try again.");
+          }
+        });
+    </script>
+  </body>
 </html>
