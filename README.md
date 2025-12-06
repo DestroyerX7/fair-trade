@@ -94,7 +94,7 @@ docker-compose down -v
 
 ## How to Run Tests
 
-The application uses **Chai** and **Chai-HTTP** for testing. To run the tests:
+The application uses **Chai** and **Chai-HTTP** for testing. Test files are located in `ProjectSourceCode/test/`.
 
 ### 1. Install Dependencies
 ```bash
@@ -103,21 +103,16 @@ npm install
 
 ### 2. Install Test Dependencies
 ```bash
-cd ProjectSourceCode
-npm install chai chai-http --save-dev
+npm install chai chai-http mocha --save-dev
 ```
 
 ### 3. Run Tests
-```bash
-npm test
-```
-
-Or run tests directly using:
+Run the tests using Mocha:
 ```bash
 npx mocha ProjectSourceCode/test/server.spec.js
 ```
 
-**Note**: Ensure the database is running before executing tests, as some tests may require database connectivity.
+**Note**: Ensure the database is running before executing tests, as some tests may require database connectivity. Start the Docker containers first with `docker-compose up` if needed.
 
 ## Deployed Application
 
