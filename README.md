@@ -16,10 +16,10 @@
 | Name | GitHub Username |
 |------|----------------|
 | Sohan Bekkam | sbekkam07 |
-| Team Member 2 | [Add GitHub username] |
-| Team Member 3 | [Add GitHub username] |
-| Team Member 4 | [Add GitHub username] |
-| Team Member 5 | [Add GitHub username] |
+| Priyaj Shrestha | PriGit6 |
+| Blake Ojera | DestroyerX7 |
+| Evan Su | EvanSu123a |
+| Kyle Wilson | kywi4190 |
 
 ## Technology Stack
 
