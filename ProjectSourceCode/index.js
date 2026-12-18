@@ -21,16 +21,8 @@ const hbs = handlebars.create({
 // Express middleware setup
 app.use(express.static(__dirname));
 app.use(express.json());
-// database configuration
-const dbConfig = {
-  host: process.env.HOST || "db", // the database server
-  port: 5432, // the database port
-  database: process.env.POSTGRES_DB, // the database name
-  user: process.env.POSTGRES_USER, // the user account to connect with
-  password: process.env.POSTGRES_PASSWORD, // the password of the user account
-};
 
-const db = pgp(dbConfig);
+const db = pgp(process.env.DATABASE_URL);
 
 const createPlayersTable = `
 CREATE TABLE IF NOT EXISTS sleeper_players (
@@ -118,7 +110,7 @@ app.use(
     secret: process.env.SESSION_SECRET || "dev-secret",
     saveUninitialized: false,
     resave: false,
-  })
+  }),
 );
 
 // Authentication middleware
@@ -151,7 +143,7 @@ app.use(
     secret: process.env.SESSION_SECRET || "dev-secret",
     saveUninitialized: false,
     resave: false,
-  })
+  }),
 );
 
 // Root -> login
@@ -181,7 +173,7 @@ app.post("/register", async (req, res) => {
 
     const existing = await db.oneOrNone(
       "SELECT 1 FROM users WHERE username = $1",
-      [username]
+      [username],
     );
     if (existing) {
       req.session.message = "Username already exists.";
@@ -231,7 +223,7 @@ app.post("/login", async (req, res) => {
 
     const user = await db.oneOrNone(
       "SELECT id, username, password FROM users WHERE username = $1",
-      [username]
+      [username],
     );
     console.log("User found:", user ? "yes" : "no");
 
@@ -339,7 +331,7 @@ app.get("/get-player-stats-by-week", async (req, res) => {
   const { playerId } = req.query;
 
   const response = await axios.get(
-    `https://api.sleeper.app/stats/nfl/player/${playerId}?season=2025&season_type=regular&grouping=week`
+    `https://api.sleeper.app/stats/nfl/player/${playerId}?season=2025&season_type=regular&grouping=week`,
   );
   res.send(response.data);
 });
